@@ -17,5 +17,6 @@
   "devDependencies": {
     "bun-types": "latest"
   },
-  "module": "src/index.js"
+  "type": "module",
+  "module": "src/index.ts"
 }
