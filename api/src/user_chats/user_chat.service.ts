@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
-import { ExecuteDelete, ExecuteMediaDelete, TUserChat } from "./model";
-import userChatRepository from "./repository";
+import { ExecuteDelete, ExecuteMediaDelete, TUserChat } from "./user_chat.model";
+import userChatRepository from "./user_chat.repository";
 import { BlogApiError } from "../error/service";
 import { uploadToCloudinary } from "../cloudinary/service";
 import { v2 } from "cloudinary";

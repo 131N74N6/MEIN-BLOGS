@@ -1,8 +1,8 @@
-import userRepository from "./repository";
+import userRepository from "./user.repository";
 import { uploadToCloudinary } from "../cloudinary/service";
 import { v2 } from "cloudinary";
 import { ObjectId } from "mongodb";
-import { TUser } from "./model";
+import { TUser } from "./user.model";
 import { BlogApiError } from "../error/service";
 import { broadcast } from "./websocket";
 

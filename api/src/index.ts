@@ -1,13 +1,13 @@
 import { Elysia } from "elysia";
 import cors from "@elysiajs/cors";
-import blogRouters from "./blogs/router";
-import commentRouters from "./comments/router";
-import relationsRouters from "./relations/router";
-import viewerRouters from "./viewers/router";
-import userRouters from "./users/router";
+import blogRouters from "./blogs/blog.router";
+import commentRouters from "./comments/comment.router";
+import relationsRouters from "./relations/relation.router";
+import viewerRouters from "./viewers/viewer.router";
+import userRouters from "./users/user.router";
 import { setupErrorHandler } from "./error/service";
 import { v2 } from "cloudinary";
-import userChatRouters from "./user_chats/router";
+import userChatRouters from "./user_chats/user_chat.router";
 import { authService } from "./auth/service";
 
 const port = import.meta.env.PORT || 3000;

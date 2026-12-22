@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { db } from "../mongodb/service";
+import { db } from "../database/supabase.service";
 
 export const authService = betterAuth({
     database: mongodbAdapter(db()),

@@ -1,7 +1,7 @@
 import Elysia, { t } from "elysia";
 import { authMiddleware } from "../auth/middleware";
-import userController from "./controller";
-import { userSchema } from "./model";
+import userController from "./user.controller";
+import { userSchema } from "./user.model";
 import { addTunnel, removeTunnel } from "./websocket";
 import { validateSessionFromToken } from "../auth/service";
 

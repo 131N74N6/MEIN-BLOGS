@@ -1,9 +1,9 @@
 import { ObjectId } from "mongodb";
-import { db } from "../mongodb/service";
-import { TUserChat } from "./model";
+import supabase from "../database/supabase.service";
+import { TUserChat } from "./user_chat.model";
 
 class UserChatRepository {
-    private user_chats = db().collection("user_chats");
+    private user_chats = () => supabase.from("user_chats");
 
     async changeMessage(data: TUserChat["change_result"]) {
         const result = await this.user_chats.findOneAndUpdate(

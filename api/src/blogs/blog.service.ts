@@ -1,9 +1,8 @@
-import blogRepository from "./repository";
+import blogRepository from "./blog.repository";
 import { generateBlogContent } from "../gemini/service";
 import { v2 } from "cloudinary";
 import { uploadToCloudinary } from "../cloudinary/service";
-import { ObjectId } from "mongodb";
-import { TBlogs } from "./model";
+import { TBlogs } from "./blog.model";
 import { BlogApiError } from "../error/service";
 
 export const allowedFileType = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -11,24 +10,8 @@ export const allowedLanguage = ["indonesia", "inggris", "jepang", "jerman"];
 export const maxFileSize = 5 * 1024 * 1024;
 
 class BlogService {
-    private checkIsIdValid(value: unknown, fieldName: string) {
-        const isNotValid = !value || typeof value !== "string" || !ObjectId.isValid(value);
-        if (isNotValid) throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        return value;
-    }
-
-    private checkIsInputValid(value: unknown, fieldName: string, min: number) {
-        if (typeof value !== "string" || !value || value === "") throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        const trimmed = value.trim();
-        if (trimmed.length < min) throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        return trimmed;
-    }
-
     async changeOneBlog(props: TBlogs["change_raw"]) {
-        const blog = await blogRepository.getBlogContentById(props._id);
+        const blog = await blogRepository.getBlogContentById(props.id);
         if (!blog) throw new BlogApiError(404, "blog not found");
         
         if (blog.blog_owner_id.toString() !== props.blog_owner_id) {
@@ -37,8 +20,6 @@ class BlogService {
         
         const blogContent = props.content !== undefined ? 
         this.checkIsInputValid(props.content, "content", 1) : blog.content;
-
-        const currentUserId = this.checkIsIdValid(props.blog_owner_id, "blog owner");
 
         const blogLanguage = props.language !== undefined ? 
         this.checkIsInputValid(props.language, "language", 1) : blog.language;
@@ -71,23 +52,32 @@ class BlogService {
             });
 
             await blogRepository.changeOneBlog({
-                _id: props._id,
+                id: props.id,
                 content: blogContent || blog.content,
-                blog_owner_id: currentUserId,
+                blog_owner_id: props.blog_owner_id,
                 media: newBlogMedia,
                 language: blogLanguage || blog.language,
                 title: blogTitle || blog.title
             });
         } else {
             await blogRepository.changeOneBlog({
-                _id: props._id,
+                id: props.id,
                 content: blogContent || blog.content,
-                blog_owner_id: currentUserId,
+                blog_owner_id: props.blog_owner_id,
                 media: blog.media,
                 language: blogLanguage || blog.language,
                 title: blogTitle || blog.title
             });
         }
+    }
+
+    private checkIsInputValid(value: unknown, fieldName: string, min: number) {
+        if (typeof value !== "string" || !value || value === "") throw new BlogApiError(400, `invalid ${fieldName}`);
+
+        const trimmed = value.trim();
+        if (trimmed.length < min) throw new BlogApiError(400, `invalid ${fieldName}`);
+
+        return trimmed;
     }
 
     async createNewBlog(props: TBlogs["add_raw"]) {
@@ -106,7 +96,6 @@ class BlogService {
         }
 
         const blogContent = this.checkIsInputValid(props.content, "content", 1);
-        const currentUserId = this.checkIsIdValid(props.blog_owner_id, "blog owner");
         const blogLanguage = this.checkIsInputValid(props.language, "language", 1);
         const blogTitle = this.checkIsInputValid(props.title, "title", 1);
         
@@ -122,7 +111,7 @@ class BlogService {
 
         await blogRepository.createNewBlog({
             content: blogContent,
-            blog_owner_id: currentUserId,
+            blog_owner_id: props.blog_owner_id,
             language: blogLanguage,
             media: newBlogMedia,
             title: blogTitle
@@ -159,14 +148,13 @@ class BlogService {
 
     async deleteChosenBlogs(blogs_ids: string[], current_user_id: string, ) {
         const operations = [];
-        const currentUserId = this.checkIsIdValid(current_user_id, "blog owner");
         const blogs = await blogRepository.getChosenCurrentUserBlogs(blogs_ids);
 
         if (blogs.length === 0) return;
 
         const blogsMedia = blogs.map((blog) => blog.media);
         
-        if (blogs[0].blog_owner_id.toString() !== currentUserId) {
+        if (blogs[0].blog_owner_id.toString() !== current_user_id) {
             throw new BlogApiError(403, "you are not allowed to delete this blog");
         }
 
@@ -197,48 +185,23 @@ class BlogService {
         return generatedContent.contents;
     }
 
-    async getAllBlogsWithPagination(page: Omit<TBlogs["pagination"], "page" | "blog_owner_id">) {
-        if (page.title === undefined || page.title === "") {
-            return await blogRepository.getAllBlogsWithPagination({ 
-                limit: page.limit, skip: page.skip 
-            });
-        } else {
-            return await blogRepository.getAllBlogsWithPagination({ 
-                limit: page.limit, skip: page.skip, title: page.title 
-            });
-        }
+    async getAllBlogsWithPagination(props: Pick<TBlogs["filtered"], "page" | "limit" | "title">) {
+        return await blogRepository.getAllBlogsWithPagination(props);
     }
 
-    async getAllCurrentUserBlogsWithPagination(page: Omit<TBlogs["pagination"], "page">) {
-        const currentUserId = this.checkIsIdValid(page.blog_owner_id, "blog owner");
-
-        if (page.title === undefined || page.title === "") {
-            return await blogRepository.getAllCurrentUserBlogsWithPagination({
-                blog_owner_id: currentUserId,
-                limit: page.limit,
-                skip: page.skip
-            });
-        } else {
-            return await blogRepository.getAllCurrentUserBlogsWithPagination({
-                blog_owner_id: currentUserId,
-                limit: page.limit,
-                skip: page.skip,
-                title: page.title
-            });
-        }
+    async getAllCurrentUserBlogsWithPagination(props: Pick<TBlogs["filtered"], "blog_owner_id" | "page" | "limit" | "title">) {
+        return await blogRepository.getAllCurrentUserBlogsWithPagination(props);
     }
 
     async getAllCurrentUserBlogsTotal(current_user_id: string) {
-        const currentUserId = this.checkIsIdValid(current_user_id, "user");
-        return await blogRepository.getAllCurrentUserBlogsTotal(currentUserId);
+        return await blogRepository.getAllCurrentUserBlogsTotal(current_user_id);
     }
 
     async getBlogContentById(id: string) {
-        const blogId = this.checkIsIdValid(id, "blog");
-        const blogContent = await blogRepository.getBlogContentById(blogId);
+        const blog = await blogRepository.getBlogContentById(id);
 
-        if (!blogContent) return;
-        return blogContent;
+        if (!blog) throw new BlogApiError(404, "blog not found");
+        return blog;
     }
 }
 

@@ -1,7 +1,7 @@
 import Elysia, { t } from "elysia";
 import { authMiddleware } from "../auth/middleware";
-import userChatController from "./controller";
-import { userChatSchema } from "./model";
+import userChatController from "./user_chat.controller";
+import { userChatSchema } from "./user_chat.model";
 import { userChatsEvents, wsContext } from "./websocket";
 import { validateSessionFromToken } from "../auth/service";
 

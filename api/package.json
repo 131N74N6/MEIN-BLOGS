@@ -9,6 +9,7 @@
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
     "@google/genai": "^2.18.0",
+    "@supabase/supabase-js": "^2.121.0",
     "better-auth": "^1.7.21",
     "cloudinary": "^2.10.1",
     "elysia": "latest",

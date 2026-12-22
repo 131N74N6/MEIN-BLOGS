@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
-import { db } from "../mongodb/service";
-import { TUser } from "./model";
+import { db } from "../database/supabase.service";
+import { TUser } from "./user.model";
 
 class UserRepository {
     private accounts = db().collection("account");

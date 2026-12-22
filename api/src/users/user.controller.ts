@@ -1,5 +1,5 @@
-import { TUser } from "./model";
-import userService from "./service";
+import { TUser } from "./user.model";
+import userService from "./user.service";
 
 class UserController {
     async changeUser(user_data: Partial<TUser["change_raw"]>) {
