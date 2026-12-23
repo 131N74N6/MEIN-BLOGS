@@ -1,4 +1,4 @@
-import supabase from "../database/supabase.service";
+import supabase from "../database/firebase.service";
 import { BlogApiError } from "../error/service";
 import { TRelation } from "./relation.model";
 

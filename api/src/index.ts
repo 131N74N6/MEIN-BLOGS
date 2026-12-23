@@ -8,7 +8,7 @@ import userRouters from "./users/user.router";
 import { setupErrorHandler } from "./error/service";
 import { v2 } from "cloudinary";
 import userChatRouters from "./user_chats/user_chat.router";
-import { authService } from "./auth/service";
+import { authService } from "./auths/auth.service";
 
 const port = import.meta.env.PORT || 3000;
 

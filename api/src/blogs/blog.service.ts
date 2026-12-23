@@ -7,7 +7,7 @@ import { BlogApiError } from "../error/service";
 
 export const allowedFileType = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 export const allowedLanguage = ["indonesia", "inggris", "jepang", "jerman"];
-export const maxFileSize = 5 * 1024 * 1024;
+export const maxFileSize = 6 * 1024 * 1024;
 
 class BlogService {
     async changeOneBlog(props: TBlogs["change_raw"]) {

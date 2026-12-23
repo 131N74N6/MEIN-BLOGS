@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import supabase from "../database/supabase.service";
+import supabase from "../database/firebase.service";
 import { TComment } from "./comment.model";
 import { BlogApiError } from "../error/service";
 

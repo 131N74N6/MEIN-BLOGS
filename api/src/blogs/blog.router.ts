@@ -1,21 +1,21 @@
 import Elysia, { t } from "elysia";
 import blogController from "./blog.controller";
 import { blogSchema } from "./blog.model";
-import { authMiddleware } from "../auth/middleware";
+import { authMiddleware } from "../auths/auth.middleware";
 
 const blogRouters = new Elysia({ prefix: "/api/blogs" })
 .use(authMiddleware)
-.post("/new", async ({ body, user }) => {
-    return blogController.createNewBlog({ blog_owner_id: user.id, ...body });
-}, {
-    body: t.Omit(blogSchema.add_raw, ["blog_owner_id"])
-})
 .post("/generate", async ({ body }) => {
     return await blogController.generateNewBlog({ language: body.language, title: body.title });
 }, {
     body: blogSchema.generate
 })
-.delete("/all", async ({ user }) => {
+.post("/", async ({ body, user }) => {
+    return blogController.createNewBlog({ blog_owner_id: user.id, ...body });
+}, {
+    body: t.Omit(blogSchema.add_raw, ["blog_owner_id"])
+})
+.delete("/", async ({ user }) => {
     return await blogController.deleteAllBlogs(user.id);
 })
 .delete("/chosen", async({ body, user }) => {
@@ -44,7 +44,7 @@ const blogRouters = new Elysia({ prefix: "/api/blogs" })
 }, {
     params: t.Pick(blogSchema.filtered, ["user_id"])
 })
-.put("/remake/:id", async ({ body, user }) => {
+.put("/remake", async ({ body, user }) => {
     return await blogController.changeOneBlog({ blog_owner_id: user.id, ...body });
 }, {
     body: t.Omit(blogSchema.change_raw, ["blog_owner_id"])

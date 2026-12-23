@@ -1,12 +1,40 @@
 import { betterAuth } from "better-auth";
-import { mongodbAdapter } from "better-auth/adapters/mongodb";
-import { db } from "../database/supabase.service";
+import { firestoreAdapter } from 'better-auth-firestore';
+import { db } from "../database/firebase.service";
 
 export const authService = betterAuth({
-    database: mongodbAdapter(db()),
+    database: firestoreAdapter({ firestore: db }),
     secret: import.meta.env.BETTER_AUTH_SECRET,
     baseURL: import.meta.env.BETTER_AUTH_URL,
     trustedOrigins: ["http://localhost:5173", "http://localhost:3000"],
+
+    advanced: {
+        database: {
+            generateId: false
+        },
+        cookies: {
+            session_token: {
+                attributes: {
+                    secure: process.env.NODE_ENV === "production",
+                    httpOnly: true,  
+                    sameSite: "lax", 
+                }
+            }
+        }
+    },
+
+    // databaseHooks: {
+    //     session: {
+    //         delete: {
+    //             after: async (session) => {
+    //                 if (session?.id) {
+    //                     const userSession = db.collection("session")
+    //                     await userSession.doc().delete(userSession.doc(session.id));
+    //                 }
+    //             }
+    //         }
+    //     }
+    // },
 
     emailAndPassword: {
         enabled: true,
@@ -15,11 +43,11 @@ export const authService = betterAuth({
     },
 
     session: {
-        expiresIn: 60 * 60 * 24 * 7,    // 7 days
-        updateAge: 60 * 60 * 24,         // Update every 24 hours
+        expiresIn: 60 * 60 * 24 * 7,
+        updateAge: 60 * 60 * 24,
         cookieCache: {
             enabled: true,
-            maxAge: 60 * 5                  // Cache 5 minutes
+            maxAge: 60 * 5
         }
     },
 
@@ -30,34 +58,6 @@ export const authService = betterAuth({
             image_filename: { type: "string", required: false },
             image_filetype: { type: "string", required: false },
             image_resource_type: { type: "string", required: false }
-        }
-    },
-
-    databaseHooks: {
-        session: {
-            delete: {
-                after: async (session) => {
-                    if (session?.id) {
-                        const database = db();
-                        await database.collection("session").deleteOne({ id: session.id });
-                    }
-                }
-            }
-        }
-    },
-
-    advanced: {
-        database: {
-            generateId: false
-        },
-        cookies: {
-            session_token: {
-                attributes: {
-                    secure: process.env.NODE_ENV === "production", // only send HTTPS only in production
-                    httpOnly: true,  //  XSS protection
-                    sameSite: "lax", // CSRF protection
-                }
-            }
         }
     }
 });

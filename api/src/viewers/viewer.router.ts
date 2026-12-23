@@ -1,5 +1,5 @@
 import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auth/middleware";
+import { authMiddleware } from "../auths/auth.middleware";
 import viewerController from "./viewer.controller";
 import { viewerSchema } from "./viewer.model";
 

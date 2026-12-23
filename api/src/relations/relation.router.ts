@@ -1,5 +1,5 @@
 import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auth/middleware";
+import { authMiddleware } from "../auths/auth.middleware";
 import relationController from "./relation.controller";
 import { relationSchema } from "./relation.model";
 

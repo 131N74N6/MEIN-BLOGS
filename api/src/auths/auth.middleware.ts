@@ -1,5 +1,5 @@
 import { Elysia } from "elysia";
-import { authService } from "./service";
+import { authService } from "./auth.service";
 import { BlogApiError } from "../error/service";
 
 export const authMiddleware = (app: Elysia) => {

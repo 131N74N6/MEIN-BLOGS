@@ -1,9 +1,8 @@
 import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auth/middleware";
+import { authMiddleware } from "../auths/auth.middleware";
 import userChatController from "./user_chat.controller";
 import { userChatSchema } from "./user_chat.model";
-import { userChatsEvents, wsContext } from "./websocket";
-import { validateSessionFromToken } from "../auth/service";
+import { validateSessionFromToken } from "../auths/auth.service";
 
 const userChatRouters = new Elysia({ prefix: "/api/chats" })
 .use(authMiddleware)
@@ -50,52 +49,6 @@ const userChatRouters = new Elysia({ prefix: "/api/chats" })
     return await userChatController.changeMessage({ ...body, sender_id: user.id });
 }, {
     body: t.Omit(userChatSchema.change_result, ["sender_id"])
-})
-.ws("/ws/:receiver_id", {
-    params: t.Pick(userChatSchema.ws_config, ["receiver_id"]),
-    query: t.Pick(userChatSchema.ws_config, ["token"]),
-
-    async open(ws) {
-        try {
-            const token = ws.data.query.token; 
-            const receiverId = ws.data.params.receiver_id;
-            const session = await validateSessionFromToken(token);
-
-            if (!session || !session.user) {
-                ws.send(JSON.stringify({ type: "error", message: "You are not allowed to access" }));
-                ws.close(4001, "You are not allowed to access");
-                return;
-            }
-
-            const userId = session.user.id;
-
-            if (!userId || !receiverId || typeof userId !== "string" || typeof receiverId !== "string") {
-                ws.send(JSON.stringify({ type: "error", message: "Invalid user" }));
-                ws.close(4002, "Invalid user");
-                return;
-            }
-
-            const roomId = [userId, receiverId].sort().join("_");
-            
-            const handler = (payload: any) => ws.send(JSON.stringify(payload));
-            
-            userChatsEvents.on(roomId, handler);
-            wsContext.set(ws, { roomId, handler });
-
-            ws.send(JSON.stringify({ type: "connected", message: "You're connected" }));
-        } catch (error) {
-            ws.send(JSON.stringify({ type: "error", message: "Connection failed" }));
-            ws.close(4003, "Internal error");
-        }
-    },
-
-    close(ws) {
-        const ctx = wsContext.get(ws);
-        if (ctx) {
-            userChatsEvents.off(ctx.roomId, ctx.handler);
-            wsContext.delete(ws);
-        }
-    }
 });
 
 export default userChatRouters;

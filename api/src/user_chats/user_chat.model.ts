@@ -13,8 +13,8 @@ export const userChatSchema = {
             }))
         ])),
         message: t.Optional(t.String({ error: "invalid message" })),
-        sender_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid sender" }),
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid receiver" })
+        sender_id: t.String({ error: "invalid sender" }),
+        receiver_id: t.String({ error: "invalid receiver" })
     }),
 
     add_result: t.Object({
@@ -30,35 +30,29 @@ export const userChatSchema = {
             )
         ),
         message: t.Optional(t.String({ error: "invalid message" })),
-        sender_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid sender" }),
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid receiver" })
+        sender_id: t.String({ error: "invalid sender" }),
+        receiver_id: t.String({ error: "invalid receiver" })
     }),
 
     change_result: t.Object({
-        _id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid message" }),
+        id: t.String({ error: "invalid message" }),
         message: t.Optional(t.String({ error: "invalid message" })),
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid message receiver" }),
-        sender_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid message owner" })
+        receiver_id: t.String({ error: "invalid message receiver" }),
+        sender_id: t.String({ error: "invalid message owner" })
     }),
 
     delete_chat: t.Object({
-        message_ids: t.Array(t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid messages" })),
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid receiver" }),
-        sender_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid sender" })
+        receiver_id: t.String({ error: "invalid receiver" }),
+        sender_id: t.String({ error: "invalid sender" })
     }),
-
-    pagination: t.Object({
+    
+    filtered: t.Object({
+        message_ids: t.Array(t.String({ error: "invalid messages" })),
         limit: t.Number({ default: 52, error: "maximum message each page is 54 and the minimum is 52", maximum: 54 }),
         page: t.Number({ default: 1, error: "minimum message page is only 1", minimum: 1 }),
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid receiver" }),
-        sender_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid sender" }),
-        skip: t.Number({ default: 52, error: "The maximum number of messages data passed is 54 and the minimum is 52", maximum: 54 })
+        receiver_id: t.String({ error: "invalid receiver" }),
+        sender_id: t.String({ error: "invalid sender" })
     }),
-
-    ws_config: t.Object({
-        receiver_id: t.String({ pattern: "^[0-9a-fA-F]{24}$", error: "invalid receiver" }),
-        token: t.String({ minLength: 1, error: "invalid token" })
-    })
 }
 
 export type TUserChat = {

@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { db } from "../database/supabase.service";
+import { db } from "../database/firebase.service";
 import { TUser } from "./user.model";
 
 class UserRepository {

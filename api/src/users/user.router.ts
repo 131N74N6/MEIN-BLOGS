@@ -1,9 +1,9 @@
 import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auth/middleware";
+import { authMiddleware } from "../auths/auth.middleware";
 import userController from "./user.controller";
 import { userSchema } from "./user.model";
 import { addTunnel, removeTunnel } from "./websocket";
-import { validateSessionFromToken } from "../auth/service";
+import { validateSessionFromToken } from "../auths/auth.service";
 
 const userRouters = new Elysia({ prefix: "/api/users" })
 .use(authMiddleware)

@@ -1,5 +1,5 @@
 import { t, UnwrapSchema } from "elysia";
-import { User } from "../auth/model";
+import { User } from "../auths/auth.model";
 
 export const userSchema = {
     change_raw: t.Object({
