@@ -1,3 +1,4 @@
+import firebaseHelper from "../database/firebase.helper";
 import { db } from "../database/firebase.service";
 import { BlogApiError } from "../error/service";
 import { TRelation } from "./relation.model";
@@ -20,7 +21,7 @@ class RelationRepository {
         } 
         
         const relations = await query.limit(limit).offset(skip).get();
-        return relations.docs.map((relation) => this.toRelationDoc(relation));
+        return relations.docs.map((relation) => firebaseHelper.toDoc<TRelation["data"]>(relation));
     }
 
     async getFollowedUsers(props: Omit<TRelation["filtered"], "followed_user_id">) {
@@ -37,7 +38,7 @@ class RelationRepository {
         } 
         
         const relations = await query.limit(limit).offset(skip).get();
-        return relations.docs.map((relation) => this.toRelationDoc(relation));
+        return relations.docs.map((relation) => firebaseHelper.toDoc<TRelation["data"]>(relation));
     }
 
     async getFollowersTotal(user_id: string) {
@@ -92,10 +93,6 @@ class RelationRepository {
         .get();
         
         if (!relationSnap.empty) await relationSnap.docs[0].ref.delete();
-    }
-
-    private toRelationDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
-        return { id: snap.id, ...(snap.data() ?? {}) } as TRelation["data"];
     }
 }
 

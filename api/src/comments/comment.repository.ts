@@ -1,6 +1,7 @@
 import { db } from "../database/firebase.service";
 import { TComment } from "./comment.model";
 import { BlogApiError } from "../error/service";
+import firebaseHelper from "../database/firebase.helper";
 
 class CommentRepository {
     private comments = db.collection("comments");
@@ -35,7 +36,7 @@ class CommentRepository {
         .offset(skip)
         .get();
 
-        return comments.docs.map((comment) => this.toCommentDoc(comment));
+        return comments.docs.map((comment) => firebaseHelper.toDoc<TComment["data"]>(comment));
     }
 
     async getCommentsTotalInOneBlog(blog_id: string) {
@@ -54,10 +55,6 @@ class CommentRepository {
         .get();
 
         return comments.data().count;
-    }
-
-    private toCommentDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
-        return { id: snap.id, ...(snap.data() ?? {}) } as TComment["data"];
     }
 }
 

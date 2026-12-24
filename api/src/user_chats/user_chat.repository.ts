@@ -1,3 +1,4 @@
+import firebaseHelper from "../database/firebase.helper";
 import { db, FieldValue } from "../database/firebase.service";
 import { BlogApiError } from "../error/service";
 import { TUserChat } from "./user_chat.model";
@@ -8,10 +9,10 @@ class UserChatRepository {
     async changeMessage(props: TUserChat["change_result"]) {
         await this.user_chats
         .doc(props.id)
-        .update({
+        .update(firebaseHelper.compact({
             message: props.message?.trim(), 
             updated_at: new Date().toISOString()
-        });
+        }));
     }
 
     async deleteAllMessagesPermanently(message_ids: string[]) {
@@ -36,14 +37,14 @@ class UserChatRepository {
         .get();
 
         return chatSnaps.docs
-        .map((chat) => this.toUserMessageDoc(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
     async findAllMessagesByIds(message_ids: string[]) {
         const ids = message_ids.slice(0, 10);
         const chats = await this.user_chats.where('__name__', 'in', ids).get();
-        return chats.docs.map((chat) => this.toUserMessageDoc(chat));
+        return chats.docs.map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat));
     }
 
     async findOneMessage(id: string) {
@@ -70,7 +71,7 @@ class UserChatRepository {
         .get();
 
         return chats.docs
-        .map((chat) => this.toUserMessageDoc(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
@@ -103,10 +104,6 @@ class UserChatRepository {
             receiver_id: props.receiver_id.trim(),
             updated_at: new Date().toISOString()
         });
-    }
-
-    toUserMessageDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
-        return { id: snap.id, ...(snap.data() ?? {} )} as TUserChat["data"];
     }
 }
 

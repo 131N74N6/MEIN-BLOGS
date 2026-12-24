@@ -1,6 +1,7 @@
-import blogRepository from "../blogs/blog.repository";
+import { TBlogs } from "../blogs/blog.model";
+import firebaseHelper from "../database/firebase.helper";
 import { db } from "../database/firebase.service";
-import userChatRepository from "../user_chats/user_chat.repository";
+import { TUserChat } from "../user_chats/user_chat.model";
 import { TUser } from "./user.model";
 
 class UserRepository {
@@ -15,44 +16,54 @@ class UserRepository {
     
     async changeUser(props: TUser["change_result"]) {
         await Promise.all([
-            this.viewers.doc().update().updateMany({ user_id: new ObjectId(props.id) }, {
-                $set: {
-                    username: props.name?.trim(),
-                    profile_picture: props.image
-                }
+            firebaseHelper.bulkUpdate({
+                collection: this.viewers,
+                data: {
+                    user_profile_picture: props.image?.trim(),
+                    username: props.name?.trim()
+                },
+                filters: [["user_id", "==" , props.id.trim()]]
             }),
 
-            this.relations.updateMany({ user_id: new ObjectId(props.id) }, {
-                $set: { 
-                    profile_picture: props.image,
-                    username: props.name
-                }
+            firebaseHelper.bulkUpdate({
+                collection: this.relations,
+                data: {
+                    user_profile_picture: props.image?.trim(),
+                    username: props.name?.trim()
+                },
+                filters: [["followed_user_id", "==", props.id.trim()]]
             }),
 
-            this.relations.updateMany({ followed_user_id: new ObjectId(props.id) }, {
-                $set: { 
-                    profile_picture: props.image,
-                    username: props.name
-                }
+            firebaseHelper.bulkUpdate({
+                collection: this.relations,
+                data: {
+                    user_profile_picture: props.image?.trim(),
+                    username: props.name?.trim()
+                },
+                filters: [["user_id", "==", props.id.trim()]]
             }),
 
-            this.comments.updateMany({ user_id: new ObjectId(props.id) }, { 
-                $set: { 
-                    profile_picture: props.image,
-                    username: props.name
-                } 
+            firebaseHelper.bulkUpdate({
+                collection: this.comments,
+                data: {
+                    user_profile_picture: props.image?.trim(),
+                    username: props.name?.trim()
+                },
+                filters: [["user_id", "==", props.id.trim()]]
             }),
 
-            this.blogs({ blog_owner_id: new ObjectId(props.id) }, {
-                $set: { 
-                    blog_owner_profile_picture: props.image,
-                    blog_owner_name: props.name
-                }
+            firebaseHelper.bulkUpdate({
+                collection: this.blogs,
+                data: {
+                    blog_owner_name: props.name?.trim(),
+                    blog_owner_profile_picture: props.image?.trim()
+                },
+                filters: [["blog_owner_id", "==", props.id.trim()]]
             }),
 
             this.users
-            .doc(props.id?.trim())
-            .update({
+            .doc(props.id.trim())
+            .update(firebaseHelper.compact({
                 description: props.description?.trim(),
                 name: props.name?.trim(),
                 image: props.image?.trim(),
@@ -61,41 +72,102 @@ class UserRepository {
                 image_filetype: props.image_filetype?.trim(),
                 image_resource_type: props.image_resource_type?.trim(),
                 updatedAt: new Date().toISOString()
-            })
+            }))
         ]);
     }
 
     async deleteCurrentUserOldProfile(id: string) {
         await Promise.all([
-            this.viewers.updateMany({ user_id: new ObjectId(id) }, { $set: { image: null } }),
-            this.relations.updateMany({ user_id: new ObjectId(id) }, { $set: { image: null } }),
-            this.relations.updateMany({ followed_user_id: new ObjectId(id) }, { $set: { image: null } }),
-            this.comments.updateMany({ user_id: new ObjectId(id) }, { $set: { image: null } }),
-            this.blogs.updateMany({ blog_owner_id: new ObjectId(id) }, { $set: { blog_owner_image: null } }),
-            this.users.updateOne({ _id: new ObjectId(id) }, { 
-                $set: { 
-                    image: null,
-                    image_public_id: null,
-                    image_filename: null,
-                    image_filetype: null,
-                    image_resource_type: null
-                } 
+            firebaseHelper.bulkUpdate({
+                collection: this.viewers,
+                data: { user_profile_picture: "-" },
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkUpdate({
+                collection: this.relations,
+                data: { user_profile_picture: "-" },
+                filters: [["followed_user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkUpdate({
+                collection: this.relations,
+                data: { user_profile_picture: "-" },
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkUpdate({
+                collection: this.comments,
+                data: { user_profile_picture: "-" },
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkUpdate({
+                collection: this.blogs,
+                data: { blog_owner_profile_picture: "-" },
+                filters: [["blog_owner_id", "==", id.trim()]]
+            }),
+
+            this.users
+            .doc(id.trim())
+            .update({
+                image: "-",
+                image_public_id: "-",
+                image_filename: "-",
+                image_filetype: "-",
+                image_resource_type: "-"
             })
         ]);
     }
 
     async deleteUser(id: string) {
         await Promise.all([
-            this.viewers.deleteMany({ user_id: new ObjectId(id) }),
-            this.relations.deleteMany({ user_id: new ObjectId(id) }),
-            this.relations.deleteMany({ followed_user_id: new ObjectId(id) }),
-            this.comments.deleteMany({ user_id: new ObjectId(id) }),
-            this.blogs.deleteMany({ blog_owner_id: new ObjectId(id) }),
-            this.sessions.deleteMany({ userId: new ObjectId(id) }),
-            this.accounts.deleteOne({ userId: new ObjectId(id) }),
-            this.user_chats.deleteMany({ sender_id: new ObjectId(id) }),
-            this.user_chats.deleteMany({ receiver_id: new ObjectId(id) }),
-            this.users.deleteOne({ _id: new ObjectId(id) })
+            firebaseHelper.bulkDelete({
+                collection: this.viewers,
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.relations,
+                filters: [["followed_user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.relations,
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.comments,
+                filters: [["user_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.user_chats,
+                filters: [["receiver_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.user_chats,
+                filters: [["sender_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.blogs,
+                filters: [["blog_owner_id", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.accounts,
+                filters: [["userId", "==", id.trim()]]
+            }),
+
+            firebaseHelper.bulkDelete({
+                collection: this.sessions,
+                filters: [["userId", "==", id.trim()]]
+            }),
+
+            this.users.doc(id.trim()).delete()
         ]);
     }
 
@@ -106,21 +178,21 @@ class UserRepository {
         .get();
 
         return userChats.docs
-        .map((chat) => userChatRepository.toUserMessageDoc(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(id.trim()));
     }
 
-    async findCurrentUserBlogs(userId: string) {
+    async findCurrentUserBlogs(id: string) {
         const blogs = await this.blogs
-        .where("blog_owner_id", "==", userId.trim())
+        .where("blog_owner_id", "==", id.trim())
         .get();
 
-        return blogs.docs.map((blog) => blogRepository.toBlogDoc(blog));
+        return blogs.docs.map((blog) => firebaseHelper.toDoc<TBlogs["data"]>(blog));
     }
 
-    async getCurrentUser(current_user_id: string) {
+    async getCurrentUser(id: string) {
         const userSnaps = await this.users
-        .where("id", "==", current_user_id.trim())
+        .where("id", "==", id.trim())
         .select("createdAt", "description", "email", "image", "image_public_id", "name")
         .limit(1)
         .get();
@@ -129,9 +201,9 @@ class UserRepository {
         return user[0];
     }
 
-    async getCurrentUserForEdit(current_user_id: string) {
+    async getCurrentUserForEdit(id: string) {
         const userSnaps = await this.users
-        .doc(current_user_id.trim())
+        .doc(id.trim())
         .get();
         
         return this.toUserDoc(userSnaps);

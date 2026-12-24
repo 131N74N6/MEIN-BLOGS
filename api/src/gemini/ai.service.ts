@@ -1,5 +1,5 @@
 import { GenerateContentResponse, GoogleGenAI } from "@google/genai";
-import { BlogGeneratorIntrf, GeneratedResultIntrf } from "./model";
+import { BlogGeneratorIntrf, GeneratedResultIntrf } from "./ai.model";
 import { BlogApiError } from "../error/service";
 
 const aiApiKey = process.env.AI_API_KEY;

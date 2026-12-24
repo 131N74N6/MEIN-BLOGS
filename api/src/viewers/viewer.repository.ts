@@ -1,6 +1,7 @@
 import { db } from "../database/firebase.service";
 import { TViewer } from "./viewer.model";
 import { BlogApiError } from "../error/service";
+import firebaseHelper from "../database/firebase.helper";
 
 class ViewerRepository {
     private blogs = db.collection("blogs");
@@ -27,7 +28,7 @@ class ViewerRepository {
         .offset(skip)
         .get();
 
-        return viewers.docs.map((viewer) => this.toViewerDoc(viewer));
+        return viewers.docs.map((viewer) => firebaseHelper.toDoc<TViewer["data"]>(viewer));
     }
 
     async getAllBlogViewersTotal(blog_id: string) {
@@ -69,10 +70,6 @@ class ViewerRepository {
             user_profile_picture: user.image.trim(),
             username: user.name.trim()
         });
-    }
-
-    private toViewerDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
-        return { id: snap.id, ...(snap.data() ?? {}) } as TViewer["data"];
     }
 }
 

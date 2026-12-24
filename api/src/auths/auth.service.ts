@@ -6,7 +6,7 @@ export const authService = betterAuth({
     database: firestoreAdapter({ firestore: db }),
     secret: import.meta.env.BETTER_AUTH_SECRET,
     baseURL: import.meta.env.BETTER_AUTH_URL,
-    trustedOrigins: ["http://localhost:5173", "http://localhost:3000"],
+    trustedOrigins: ["http://localhost:3000", "http://localhost:5173"],
 
     advanced: {
         database: {
@@ -23,18 +23,18 @@ export const authService = betterAuth({
         }
     },
 
-    // databaseHooks: {
-    //     session: {
-    //         delete: {
-    //             after: async (session) => {
-    //                 if (session?.id) {
-    //                     const userSession = db.collection("session")
-    //                     await userSession.doc().delete(userSession.doc(session.id));
-    //                 }
-    //             }
-    //         }
-    //     }
-    // },
+    databaseHooks: {
+        session: {
+            delete: {
+                after: async (session) => {
+                    if (session && session.id) {
+                        const userSession = db.collection("session")
+                        await userSession.doc(session.id).delete();
+                    }
+                }
+            }
+        }
+    },
 
     emailAndPassword: {
         enabled: true,
@@ -53,11 +53,11 @@ export const authService = betterAuth({
 
     user: {
         additionalFields: {
-            description: { type: "string", required: false },
-            image_public_id: { type: "string", required: false },
-            image_filename: { type: "string", required: false },
-            image_filetype: { type: "string", required: false },
-            image_resource_type: { type: "string", required: false }
+            description: { type: "string", required: true },
+            image_public_id: { type: "string", required: true },
+            image_filename: { type: "string", required: true },
+            image_filetype: { type: "string", required: true },
+            image_resource_type: { type: "string", required: true }
         }
     }
 });

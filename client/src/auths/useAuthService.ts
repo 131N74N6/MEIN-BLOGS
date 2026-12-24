@@ -58,7 +58,7 @@ export default function useAuthService() {
         queryFn: async () => {
             const [sessionResponse, meResponse] = await Promise.all([
                 authClient.getSession(),
-                apiRequest<any>("/api/users/show/me", { method: "GET" }),
+                apiRequest<any>("/api/v1/users/me", { method: "GET" }),
             ]);
             
             if (sessionResponse.error || !meResponse.data) return null;

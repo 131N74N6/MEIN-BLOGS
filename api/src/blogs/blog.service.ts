@@ -1,5 +1,5 @@
 import blogRepository from "./blog.repository";
-import { generateBlogContent } from "../gemini/service";
+import { generateBlogContent } from "../gemini/ai.service";
 import { v2 } from "cloudinary";
 import { uploadToCloudinary } from "../cloudinary/service";
 import { TBlogs } from "./blog.model";

@@ -4,36 +4,27 @@ import { v2 } from "cloudinary";
 import { TUser } from "./user.model";
 import { BlogApiError } from "../error/service";
 
-const allowedFileType = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const maxFileSize = 6 * 1024 * 1024;
-
 class UserService {
-    async changeUserService(user_data: Partial<TUser["change_raw"]>) {
-        const currentUserId = this.checkIsUserIdValid(user_data.id);
-
-        const user = await userRepository.getCurrentUserForEdit(currentUserId);
+    async changeUserService(props: TUser["change_raw"]) {
+        const user = await userRepository.getCurrentUserForEdit(props.id.trim());
         if (!user) throw new BlogApiError(404, "user not found");
-        if (user._id.toString() !== currentUserId) throw new BlogApiError(403, "You are not allowed");
+        if (user.id !== props.id.trim()) throw new BlogApiError(403, "You are not allowed");
         
-        let newUsername = user.name;
+        const newUsername = props.name !== undefined && props.name !== "" ? props.name : user.name;
         
-        if (user_data.name !== undefined && user_data.name !== "") {
-            newUsername = this.checkIsInputValid(user_data.name, "username", 3, 30);
-        }
-        
-        if (user_data.image) {
-            const fileArrayBuffer = await user_data.image.arrayBuffer();
+        if (props.image) {
+            const fileArrayBuffer = await props.image.arrayBuffer();
             const fileBuffer = Buffer.from(fileArrayBuffer);
 
-            if (!allowedFileType.includes(user_data.image.type)) {
+            if (!props.image.type.includes("image")) {
                 throw new BlogApiError(400, "this file is not allowed");
             }
 
-            if (user_data.image.size > maxFileSize) {
+            if (props.image.size > (6 * 1024 * 1024)) {
                 throw new BlogApiError(400, "file size is too large");
             }
 
-            if (user && user.image && user.image_public_id) {
+            if (user.image && user.image !== "-" && user.image_public_id !== "-") {
                 await v2.uploader.destroy(user.image_public_id, { 
                     resource_type: user.image_resource_type 
                 });
@@ -42,69 +33,64 @@ class UserService {
             const newProfileImage = await uploadToCloudinary({
                 file_buffer: fileBuffer,
                 foldername: "user_profile",
-                mimetype: user_data.image.type,
-                original_name: user_data.image.name
+                mimetype: props.image.type,
+                original_name: props.image.name
             });
     
             await userRepository.changeUser({
-                id: user_data.id,
-                description: user.description || user_data.description || null,
+                id: props.id,
+                description: user.description || props.description || "-",
                 image: newProfileImage.url,
                 image_filename: newProfileImage.filename,
                 image_filetype: newProfileImage.filetype,
                 image_public_id: newProfileImage.public_id,
                 image_resource_type: newProfileImage.resource_type,
-                name: user_data.name
+                name: newUsername
             });
-                
-            broadcast("user:updated");
         } else {
             await userRepository.changeUser({
-                id: user_data.id,
-                description: user.description || user_data.description || null,
-                image: user.image || null,
-                image_filename: user.image_filename || null,
-                image_filetype: user.image_filetype || null,
-                image_public_id: user.image_public_id || null,
-                image_resource_type: user.image_resource_type || null,
-                name: user_data.name
+                id: props.id,
+                description: user.description || props.description || "-",
+                image: user.image || "-",
+                image_filename: user.image_filename || "-",
+                image_filetype: user.image_filetype || "-",
+                image_public_id: user.image_public_id || "-",
+                image_resource_type: user.image_resource_type || "-",
+                name: newUsername
             });
-
-            broadcast("user:updated");
         }
     }
 
-    async deleteUserService(current_user_id: string) {
-        const currentUserId = this.checkIsUserIdValid(current_user_id);
-
-        const user = await userRepository.getCurrentUserForEdit(currentUserId);
+    async deleteUserService(id: string) {
+        const user = await userRepository.getCurrentUserForEdit(id.trim());
         if (!user) throw new BlogApiError(404, "user not found");
+        if (user.id !== id.trim()) throw new BlogApiError(403, "you are not allowed to delete");
         
         const operations: Promise<unknown>[] = [];
-        const userChats = await userRepository.findAllMessages(currentUserId);
-        const userBlogs = await userRepository.findCurrentUserBlogs(currentUserId);
+        const userChats = await userRepository.findAllMessages(id.trim());
+        const userBlogs = await userRepository.findCurrentUserBlogs(id.trim());
         
-        const userBlogsMedia = userBlogs.map(userBlog => userBlog.media);
-        const userChatsMedia = userChats.map(userChat => userChat.media);
+        const userBlogsMedia = userBlogs.map((userBlog) => userBlog.media || []);
+        const userChatsMedia = userChats.flatMap((userChat) => userChat.media || []);
 
         if (userBlogsMedia.length > 0) {
-            const deleteFromCloudinary = userBlogsMedia.map(media => {
+            const deleteAllBlogFile = userBlogsMedia.map((media) => {
                 return v2.uploader.destroy(media.public_id, { 
                     resource_type: media.resource_type 
                 });
             });
             
-            operations.push(...deleteFromCloudinary);
+            operations.push(...deleteAllBlogFile);
         }
 
         if (userChatsMedia.length > 0) {
-            const deleteFromCloudinary = userChatsMedia.map(media => {
+            const deleteAllUserChatFiles = userChatsMedia.map((media) => {
                 return v2.uploader.destroy(media.public_id, { 
                     resource_type: media.resource_type 
                 });
             });
             
-            operations.push(...deleteFromCloudinary);
+            operations.push(...deleteAllUserChatFiles);
         }
 
         if (user.image && user.image_public_id) {
@@ -115,35 +101,30 @@ class UserService {
 
         if (operations.length > 0) await Promise.all(operations);
 
-        await userRepository.deleteUser(user._id.toString());
-
-        broadcast("user:deleted");
+        await userRepository.deleteUser(user.id);
     }
 
-    async deleteCurrentUserOldProfile(current_user_id: string) {
-        const currentUserId = this.checkIsUserIdValid(current_user_id);
-        const user = await userRepository.getCurrentUserForEdit(currentUserId);
-
+    async deleteCurrentUserOldProfile(id: string) {
+        const user = await userRepository.getCurrentUserForEdit(id);
         if (!user) throw new BlogApiError(404, "user not found");
-        if (!user.image || !user.image_public_id) throw new BlogApiError(404, "image not found");
 
-        await Promise.all([
-            v2.uploader.destroy(user.image_public_id, {
+        if (user.id !== id.trim()) throw new BlogApiError(404, "you are not allowed to edit");
+        if (user.image === "-" || user.image_public_id === "-") throw new BlogApiError(404, "image not found");
+
+        if (user.image && user.image !== "-" && user.image_public_id !== "-") {
+            await v2.uploader.destroy(user.image_public_id, {
                 resource_type: user.image_resource_type
-            }),
-            userRepository.deleteCurrentUserOldProfile(currentUserId)
-        ]);
+            });
+        }
 
-        broadcast("user:profile-picture-deleted");
+        await userRepository.deleteCurrentUserOldProfile(id);
     }
 
-    async getCurrentUser(current_user_id: string) {
-        const currentUserId = this.checkIsUserIdValid(current_user_id);
-        const user = await userRepository.getCurrentUser(currentUserId);
-
-        if (!user) throw new BlogApiError(404, "user not found");
+    async getCurrentUser(id: string) {
+        const user = await userRepository.getCurrentUser(id);
         
         return {
+            id: user.id,
             created_at: user.createdAt,
             description: user.description,
             email: user.email, 
@@ -151,8 +132,7 @@ class UserService {
                 public_id: user.image_public_id,
                 url: user.image,
             },
-            user_id: user._id,
-            user_name: user.name
+            username: user.name
         };
     }
 }

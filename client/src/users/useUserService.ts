@@ -46,13 +46,13 @@ export default function useUserService() {
     
     const changeUserMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/users/remake`;
-            const changeUserForm = new FormData();
-            changeUserForm.append("name", newUserName.trim());
-            if (newDescription) changeUserForm.append("description", newDescription.trim())
-            if (newProfilePcture) changeUserForm.append("image", newProfilePcture);
+            const endpoint = "/api/v1/users";
+            const data = new FormData();
+            data.append("name", newUserName.trim());
+            if (newDescription) data.append("description", newDescription.trim())
+            if (newProfilePcture) data.append("image", newProfilePcture);
 
-            return await apiUpload(endpoint, changeUserForm, "PUT");
+            await apiUpload(endpoint, data, "PUT");
         },
         onError: (error) => {
             setMessage(error.message);
@@ -78,7 +78,8 @@ export default function useUserService() {
 
     const deleteUserMt = useMutation({
         mutationFn: async () => {
-            return await apiRequest(`/api/users/rm`, { method: "DELETE" });
+            const endpoint = "/api/v1/users";
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -105,8 +106,8 @@ export default function useUserService() {
 
     const deleteOldProfilePictureMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/users/rm/profile-picture`;
-            return await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = "/api/v1/users/profile-picture";
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -129,7 +130,7 @@ export default function useUserService() {
     const getCurrentUser = useQuery({
         enabled: !!otherUserId && otherUserId !== currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/users/show/${otherUserId}`;
+            const endpoint = `/api/v1/users/other/${otherUserId}`;
             const request = await apiRequest<OtherUserData>(endpoint, { method: "GET" });
             return request.data;
         },
@@ -144,8 +145,11 @@ export default function useUserService() {
         if (profilePictureRef.current) profilePictureRef.current.value = "";
     }
 
-    const isProcessing = deleteUserMt.isPending || deleteOldProfilePictureMt.isPending || 
-    changeUserMt.isPending;
+    const isProcessing = [
+        deleteUserMt, 
+        deleteOldProfilePictureMt, 
+        changeUserMt
+    ].some((feature) => feature.isPending);
 
     return { 
         deleteUserMt, deleteOldProfilePictureMt, getCurrentUser, handleUserProfilePicture, 
