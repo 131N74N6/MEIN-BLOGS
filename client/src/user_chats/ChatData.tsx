@@ -15,17 +15,17 @@ export default function ChatData(props: UserMessageData) {
     const setChosenMessage = useUserChatStore((state) => state.setChosenMessage);
     const setChosenMessageIds = useUserChatStore((state) => state.setChosenMessageIds);
 
-    const isSelected = props.chosen_message_ids.includes(props.data._id);
+    const isSelected = props.chosen_message_ids.includes(props.data.id);
     const isUpdated =  props.data.created_at !== props.data.updated_at;
 
     const seeMedia = () => {
         navigate(`/users/chats/${otherUserId}/media/detail`);
-        setChosenMessageId(props.data._id);
+        setChosenMessageId(props.data.id);
     }
 
     const selectMessage = () => {
         if (!selectMode) return;
-        setChosenMessageIds(props.data._id);
+        setChosenMessageIds(props.data.id);
         if (props.is_own) {
             setChosenMessage(props.data);
         } else {

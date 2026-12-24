@@ -115,7 +115,7 @@ export default function ChatList(data: UserMessageDataList) {
                         is_own={currentUserId === message.sender_id}
                         is_processing={data.is_processing}
                         is_select_mode={data.is_select_mode}
-                        key={`userchat-${message._id}`} 
+                        key={`userchat-${message.id}`} 
                         data={message}
                         set_chosen_message_ids={data.set_chosen_message_ids}
                     />
