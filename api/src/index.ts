@@ -22,7 +22,10 @@ const app = new Elysia()
 .use(setupErrorHandler)
 .use(cors({
     credentials: true,
-    origin: ["http://localhost:5173", "http://localhost:3000"]
+    origin: [
+        "http://localhost:3000",
+        "http://localhost:5173"
+    ]
 }))
 .all("/api/auth/*", async (ctx) => { return await authService.handler(ctx.request); })
 .use(blogRouters)
@@ -32,7 +35,8 @@ const app = new Elysia()
 .use(userChatRouters)
 .use(userRouters)
 .get("/", () => "🦊 Hello, this is Elysia")
-.get("/api", () => "🦊 Elysia API is ready");
+.get("/api", () => "🦊 Elysia API is ready")
+.get("/api/v1", () => "🦊 Elysia API version: 1");
 
 if (process.env.NODE_ENV !== "production") {
     app.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));

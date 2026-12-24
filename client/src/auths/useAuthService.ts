@@ -12,7 +12,7 @@ import { useEffect } from "react";
 import { useRelationStore } from "../relations/useRelationStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { apiRequest } from "../cores/api_core";
-import useUserWebSocket from "../users/websocket";
+import useUserWebSocket from "../users/useUserWebSocket";
 
 export default function useAuthService() {
     const navigate = useNavigate();

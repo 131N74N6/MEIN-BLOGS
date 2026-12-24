@@ -5,7 +5,7 @@ import { useStyleStore } from "../styles/store";
 import { useUserChatStore } from "./useUserChatStore";
 import { useEffect, useRef } from "react";
 import type { FileViewerData, UserMessage } from "./user_chat_model";
-import { userChatWebSocket } from './websocket';
+import { userChatWebSocket } from './useUserChatWebSocket';
 
 export default function useUserChatService() {
     const queryClient = useQueryClient();
