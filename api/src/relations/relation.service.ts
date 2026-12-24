@@ -1,7 +1,5 @@
-import { ObjectId } from "mongodb";
 import relationRepository from "./relation.repository";
 import { TRelation } from "./relation.model";
-import { BlogApiError } from "../error/service";
 
 class RelationService {
     async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {
@@ -12,12 +10,12 @@ class RelationService {
         return await relationRepository.getFollowedUsers(props);
     }
 
-    async getFollowersTotal(props: Pick<TRelation["add"], "user_id">) {
-        return await relationRepository.getFollowersTotal(props);
+    async getFollowersTotal(user_id: string) {
+        return await relationRepository.getFollowersTotal(user_id);
     }
 
-    async getFollowedUserTotal(props: Pick<TRelation["add"], "user_id">) {
-        return await relationRepository.getFollowedUserTotal(props);
+    async getFollowedUserTotal(user_id: string) {
+        return await relationRepository.getFollowedUserTotal(user_id);
     }
 
     async hasUserFollowed(props: TRelation["add"]) {

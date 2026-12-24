@@ -1,31 +1,13 @@
 import userRepository from "./user.repository";
 import { uploadToCloudinary } from "../cloudinary/service";
 import { v2 } from "cloudinary";
-import { ObjectId } from "mongodb";
 import { TUser } from "./user.model";
 import { BlogApiError } from "../error/service";
-import { broadcast } from "./websocket";
 
 const allowedFileType = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const maxFileSize = 6 * 1024 * 1024;
 
 class UserService {
-    private checkIsUserIdValid(id: unknown): string {
-        const isNotValid = typeof id !== "string" || !id || !ObjectId.isValid(id);
-        if (isNotValid) throw new BlogApiError(401, "unauthorized");
-
-        return id;
-    }
-
-    private checkIsInputValid(value: unknown, fieldName: string, min: number, max: number): string {
-        if (typeof value !== "string" || !value) throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        const trimmed = value.trim();
-        if (trimmed.length < min || trimmed.length > max) throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        return trimmed;
-    }
-    
     async changeUserService(user_data: Partial<TUser["change_raw"]>) {
         const currentUserId = this.checkIsUserIdValid(user_data.id);
 

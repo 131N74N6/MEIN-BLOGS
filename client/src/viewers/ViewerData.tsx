@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import type { ViewerDetail } from "./model";
-import { useUserStore } from "../users/store";
+import type { ViewerDetail } from "./viewer_model";
+import { useUserStore } from "../users/useUserStore";
 
 export default function ViewerData(viewer: ViewerDetail) {
     const navigate = useNavigate();
@@ -20,8 +20,8 @@ export default function ViewerData(viewer: ViewerDetail) {
     };
 
     return (
-        <div className="bg-zinc-100 p-2 rounded-lg flex flex-row items-center gap-2" key={`viewer-${viewer._id}`}>
-            {viewer.profile_picture !== null ? (
+        <div className="bg-zinc-100 p-2 rounded-lg flex flex-row items-center gap-2" key={`viewer-${viewer.id}`}>
+            {viewer.user_profile_picture !== "-" ? (
                 <button 
                     className="w-8 h-8 cursor-pointer disabled:cursor-not-allowed rounded-full bg-purple-600 text-white font-medium text-sm"
                     disabled={viewer.is_processing}
@@ -29,7 +29,7 @@ export default function ViewerData(viewer: ViewerDetail) {
                     type="button"
                 >
                     <img 
-                        src={viewer.profile_picture} 
+                        src={viewer.user_profile_picture} 
                         className="w-full h-full object-cover rounded-full" 
                         alt={`profile-picture-${viewer.user_id}`}
                     />

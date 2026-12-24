@@ -8,12 +8,12 @@ export type RelationState = {
 }
 
 export type RelationDetail = {
-    _id: string;
-    created_at: Date;
-    profile_picture: string | null;
+    id: string;
+    created_at: string;
+    is_processing: boolean;
     user_id: string;
     username: string;
-    is_processing: boolean;
+    user_profile_picture: string;
 };
 
 export type RelationListData = {

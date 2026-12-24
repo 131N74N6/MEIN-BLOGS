@@ -10,12 +10,12 @@ export type CommenInputState = {
 export type Union = CommenInputState;
 
 export type CommentDetail = {
-    _id: string;
-    created_at: Date;
+    id: string;
+    created_at: string;
     isProcessing: boolean;
-    profile_picture: string | null;
     text: string;
     user_id: string;
+    user_profile_picture: string;
     username: string;
 };
 

@@ -12,13 +12,13 @@ class RelationController {
         return { data: following, message: "followed user retrieved successfully", success: true }
     }
 
-    async getFollowersTotal(params: Pick<TRelation["add"], "user_id">) {
-        const total = await relationService.getFollowersTotal({ user_id: params.user_id });
+    async getFollowersTotal(user_id: string) {
+        const total = await relationService.getFollowersTotal(user_id);
         return { data: total, message: "followers total retrieved successfully", success: true }
     }
 
-    async getFollowedUserTotal(params: Pick<TRelation["add"], "user_id">) {
-        const total = await relationService.getFollowedUserTotal({ user_id: params.user_id });
+    async getFollowedUserTotal(user_id: string) {
+        const total = await relationService.getFollowedUserTotal(user_id);
         return { data: total, message: "followed total retrieved successfully", success: true }
     }
 

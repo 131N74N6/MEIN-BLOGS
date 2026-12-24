@@ -1,17 +1,17 @@
 import { useNavigate } from "react-router-dom";
 import Navbar from "../styles/Navbar";
-import useUserChatService from "./service";
+import useUserChatService from "./useUserChatService";
 import { ArrowUp, Settings2, File } from "lucide-react";
 import ChatList from "./ChatList";
-import { useUserChatStore } from "./store";
+import { useUserChatStore } from "./useUserChatStore";
 import PopUpOption from "./PopUpOption";
 import { useEffect } from "react";
 import { useStyleStore } from "../styles/store";
 import Alert from "../styles/Alert";
-import { useUserStore } from "../users/store";
-import useUserService from "../users/service";
-import Loading from "../styles/Loading";
-import { cn } from "../styles/utils";
+import { useUserStore } from "../users/useUserStore";
+import useUserService from "../users/useUserService";
+import Circle from "../loadings/Circle";
+import { cn } from "../cores/cn_core";
 
 export default function Chats() {
     const navigate = useNavigate();
@@ -78,7 +78,7 @@ export default function Chats() {
                 cancelSelectMode();
                 return;
             }
-            userChat.changeMessageMt.mutate(chosenMessage._id);
+            userChat.changeMessageMt.mutate(chosenMessage.id);
             return;
         }
 
@@ -145,7 +145,7 @@ export default function Chats() {
                     </section>
                 ) : userChat.getAllUserMessages.isLoading ? (
                     <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                        <Loading/>
+                        <Circle/>
                     </section>
                 ) : (
                     <ChatList

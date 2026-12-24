@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { StateCreator } from "zustand";
-import type { Union, UserIdInput, UserProfileState } from "./model";
+import type { Union, UserIdInput, UserProfileState } from "./user_model";
 import { persist } from "zustand/middleware";
 
 const userWindowSlice: StateCreator<UserIdInput> = (set) => ({

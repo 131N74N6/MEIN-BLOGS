@@ -48,8 +48,11 @@ export const blogSchema = {
     }),
 
     data: t.Object({
-        created_at: t.String({ error: "invalid created date", format: "date-time" }),
+        id: t.String({ error: "invalid blog" }),
         blog_owner_id: t.String({ error: "invalid blog owner" }),
+        blog_owner_name: t.String({ error: "invalid blog owner name" }),
+        blog_owner_profile_picture: t.String({ error: "invalid blog owner picture" }),
+        created_at: t.String({ error: "invalid created date", format: "date-time" }),
         content: t.String({ minLength: 1, error: "invalid content"}),
         language: t.String({ minLength: 1, error: "invalid language"}),
         media: t.Object({
@@ -60,6 +63,7 @@ export const blogSchema = {
             url: t.String({ minLength: 1, error: "unable to access file" }),
         }),
         title: t.String({ minLength: 1, error: "invalid title" }),
+        title_lower: t.String({ minLength: 1, error: "invalid title" }),
         updated_at: t.String({ error: "invalid updated date", format: "date-time" })
     }),
 

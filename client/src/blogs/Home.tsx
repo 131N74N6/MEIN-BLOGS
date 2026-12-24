@@ -1,9 +1,9 @@
 import Navbar from "../styles/Navbar";
 import BlogGrid from "./BlogGrid";
-import useBlogService from "./service";
-import useViewerService from "../viewers/service";
-import { useBlogStore } from "./store";
-import Loading from "../styles/Loading";
+import useBlogService from "./useBlogService";
+import useViewerService from "../viewers/useViewerService";
+import { useBlogStore } from "./useBlogStore";
+import Circle from "../loadings/Circle";
 
 export default function Home() {
     const blog = useBlogService();
@@ -36,7 +36,7 @@ export default function Home() {
                     </section>
                 ) : blog.getAllBlogs.isLoading ? (
                     <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                        <Loading/>
+                        <Circle/>
                     </section>
                 ) : (
                     <BlogGrid 

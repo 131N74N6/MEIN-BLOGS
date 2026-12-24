@@ -29,21 +29,37 @@ export const userChatSchema = {
                 })
             )
         ),
-        message: t.Optional(t.String({ error: "invalid message" })),
+        message: t.Optional(t.String({ error: "invalid user message" })),
         sender_id: t.String({ error: "invalid sender" }),
         receiver_id: t.String({ error: "invalid receiver" })
     }),
 
     change_result: t.Object({
-        id: t.String({ error: "invalid message" }),
+        id: t.String({ error: "invalid user message" }),
         message: t.Optional(t.String({ error: "invalid message" })),
         receiver_id: t.String({ error: "invalid message receiver" }),
         sender_id: t.String({ error: "invalid message owner" })
     }),
 
-    delete_chat: t.Object({
+    data: t.Object({
+        id: t.String({ error: "invalid user message" }),
+        created_at: t.String({ error: "invalid created at", format: "date-time" }),
+        hidden_for: t.Array(t.String({ error: "invalid user" })),
+        media: t.Optional(
+            t.Array(
+                t.Object({ 
+                    filename: t.String({ error: "invalid file name" }),
+                    filetype: t.String({ error: "invalid file type" }),
+                    public_id: t.String({ error: "invalid file" }),
+                    resource_type: t.String({ error: "failed to get file" }),
+                    url: t.String({ error: "unable to access file" })
+                })
+            )
+        ),
+        message: t.Optional(t.String({ error: "invalid message" })),
         receiver_id: t.String({ error: "invalid receiver" }),
-        sender_id: t.String({ error: "invalid sender" })
+        sender_id: t.String({ error: "invalid sender" }),
+        updated_at: t.String({ error: "invalid updated at", format: "date-time" })
     }),
     
     filtered: t.Object({

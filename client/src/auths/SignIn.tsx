@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useEffect } from "react";
-import { useAuthStore } from "./store";
-import useAuthService from "./service";
+import { useAuthStore } from "./useAuthStore";
+import useAuthService from "./useAuthService";
 import { useStyleStore } from "../styles/store";
 import { Eye, EyeClosed } from "lucide-react";
 

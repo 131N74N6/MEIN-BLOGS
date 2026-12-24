@@ -26,22 +26,22 @@ class BlogRepository {
 
     async createNewBlog(props: TBlogs["add_result"]) {
         const userSnap = await this.users.doc(props.blog_owner_id).get();
-        if (!userSnap.exists) throw new BlogApiError(404, "User not found");
+        if (!userSnap.exists) throw new BlogApiError(404, "user not found");
 
         const user = userSnap.data();
-        if (!user) throw new BlogApiError(404, "Invalid user data");
+        if (!user) throw new BlogApiError(404, "failed to get user");
 
         await this.blogs.add({
+            blog_owner_id: user.id.trim(),
             blog_owner_name: user.username.trim(),
             blog_owner_profile_picture: user.image.trim(),
-            blog_owner_id: user.id.trim(),
-            created_at: new Date(),
+            created_at: new Date().toISOString(),
             content: props.content,
             language: props.language.trim(),
             media: props.media,
             title: props.title.trim(),
             title_lower: props.title.trim().toLowerCase(),
-            updated_at: new Date()
+            updated_at: new Date().toISOString()
         });
     }
 
@@ -67,9 +67,9 @@ class BlogRepository {
         const ids = blogs_ids.slice(0, 10);
 
         const [viewersSnap, commentsSnap, blogSnap] = await Promise.all([
-            this.viewers.where('blog_id', 'in', ids).get(),
-            this.comments.where('blog_id', 'in', ids).get(),
-            this.blogs.where('__name__', 'in', ids).limit(1).get(),
+            this.viewers.where("blog_id", "in", ids).get(),
+            this.comments.where("blog_id", "in", ids).get(),
+            this.blogs.where("__name__", "in", ids).limit(1).get(),
         ]);
 
         viewersSnap.docs.forEach(d => batch.delete(d.ref));
@@ -81,12 +81,12 @@ class BlogRepository {
 
     async getAllCurrentUserBlogs(user_id: string) {
         const blogSnaps = await this.blogs.where("blog_owner_id", "==", user_id).get();
-        return blogSnaps.docs.map((blog) => ({ id: blog.id, ...blog.data() }));
+        return blogSnaps.docs.map((blog) => this.toBlogDoc(blog));
     }
 
     async getChosenCurrentUserBlogs(blogs_ids: string[]) {
         const blogSnaps = await this.blogs.where("__name__", "in", blogs_ids).get();
-        return blogSnaps.docs.map((blog) => ({ id: blog.id, ...blog.data() }));
+        return blogSnaps.docs.map((blog) => this.toBlogDoc(blog));
     }
 
     async getAllBlogsWithPagination(props: Pick<TBlogs["filtered"], "limit" | "page" | "title">) {
@@ -98,11 +98,13 @@ class BlogRepository {
 
         if (props.title) {
             const term = props.title.toLowerCase();
-            query = query.where('title_lower', '>=', term).where('title_lower', '<=', term + '\uf8ff');
+            query = query
+            .where('title_lower', '>=', term)
+            .where('title_lower', '<=', term + '\uf8ff');
         }
 
         const blogSnaps = await query.offset(skip).limit(limit).get();
-        return blogSnaps.docs.map((blog) => ({ id: blog.id, ...blog.data() }));
+        return blogSnaps.docs.map((blog) => this.toBlogDoc(blog));
     }
 
     async getAllCurrentUserBlogsWithPagination(props: Pick<TBlogs["filtered"], "blog_owner_id" | "limit" | "page" | "title">) {
@@ -110,19 +112,26 @@ class BlogRepository {
         const limit = props.limit;
         const skip = (page - 1) * limit;
 
-        let query: FirebaseFirestore.Query = this.blogs.where("blog_owner_id", "==", props.blog_owner_id.trim());
+        let query: FirebaseFirestore.Query = this
+        .blogs.where("blog_owner_id", "==", props.blog_owner_id.trim());
 
         if (props.title && props.title.trim() !== "") {
             const term = props.title.toLowerCase();
-            query = query.where("title_lower", ">=", term).where("title_lower", "<=", term + "\uf8ff");
+            query = query
+            .where("title_lower", ">=", term)
+            .where("title_lower", "<=", term + "\uf8ff");
         }
 
         const blogSnaps = await query.offset(skip).limit(limit).get();
-        return blogSnaps.docs.map((blog) => ({ id: blog.id, ...blog.data() }));
+        return blogSnaps.docs.map((blog) => this.toBlogDoc(blog));
     }
 
     async getAllCurrentUserBlogsTotal(current_user_id: string) {
-        const blogTotal = await this.blogs.where("blog_owner_id", "==", current_user_id).count().get();
+        const blogTotal = await this.blogs
+        .where("blog_owner_id", "==", current_user_id)
+        .count()
+        .get();
+        
         return blogTotal.data().count;
     }
 
@@ -134,6 +143,10 @@ class BlogRepository {
         if (!blog) throw new BlogApiError(404, "Invalid blog data");
         
         return blog;
+    }
+
+    toBlogDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
+        return { id: snap.id, ...(snap.data() ?? {}) } as TBlogs["data"];
     }
 }
 

@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { useBlogStore } from "../blogs/store";
-import { useCommentStore } from "../comments/store";
-import { useUserStore } from "./store";
+import { useBlogStore } from "../blogs/useBlogStore";
+import { useCommentStore } from "../comments/useCommentStore";
+import { useUserStore } from "./useUserStore";
 import { useStyleStore } from "../styles/store";
-import { apiRequest, apiUpload } from "../api";
-import type { OtherUserData } from "./model";
-import { useRelationStore } from "../relations/store";
-import { useUserChatStore } from "../user_chats/store";
+import { apiRequest, apiUpload } from "../cores/api_core";
+import type { OtherUserData } from "./user_model";
+import { useRelationStore } from "../relations/useRelationStore";
+import { useUserChatStore } from "../user_chats/useUserChatStore";
 
 export default function useUserService() {
     const navigate = useNavigate();

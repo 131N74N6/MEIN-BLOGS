@@ -1,6 +1,6 @@
 import { ImageMinus, UserMinus, UserPen } from "lucide-react";
 import Navbar from "../styles/Navbar";
-import useUserService from "../users/service";
+import useUserService from "../users/useUserService";
 import { useNavigate } from "react-router-dom";
 
 export default function Setting() {

@@ -10,7 +10,7 @@ class UserChatRepository {
         .doc(props.id)
         .update({
             message: props.message?.trim(), 
-            updated_at: new Date()
+            updated_at: new Date().toISOString()
         });
     }
 
@@ -36,14 +36,14 @@ class UserChatRepository {
         .get();
 
         return chatSnaps.docs
-        .map((chat) => ({ id: chat.id, ...chat.data() }))
+        .map((chat) => this.toUserMessageDoc(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
     async findAllMessagesByIds(message_ids: string[]) {
         const ids = message_ids.slice(0, 10);
-        const snap = await this.user_chats.where('__name__', 'in', ids).get();
-        return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const chats = await this.user_chats.where('__name__', 'in', ids).get();
+        return chats.docs.map((chat) => this.toUserMessageDoc(chat));
     }
 
     async findOneMessage(id: string) {
@@ -69,7 +69,9 @@ class UserChatRepository {
         .offset(skip)
         .get();
 
-        return chats.docs.filter(message => !(message.hidden_for ?? []).includes(props.sender_id));
+        return chats.docs
+        .map((chat) => this.toUserMessageDoc(chat))
+        .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
     async getChosenMessageFiles(message_id: string) {
@@ -89,19 +91,22 @@ class UserChatRepository {
         }));
 
         await batch.commit();
-        return message_ids;
     }
     
     async sendMessage(props: TUserChat["add_result"]) {
         await this.user_chats.add({
-            created_at: new Date(),
+            created_at: new Date().toISOString(),
             hidden_for: [],
             media: props.media || [],
-            message: props.message || "",
-            sender_id: props.sender_id,
-            receiver_id: props.receiver_id,
-            updated_at: new Date()
+            message: props.message?.trim() || "",
+            sender_id: props.sender_id.trim(),
+            receiver_id: props.receiver_id.trim(),
+            updated_at: new Date().toISOString()
         });
+    }
+
+    toUserMessageDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
+        return { id: snap.id, ...(snap.data() ?? {} )} as TUserChat["data"];
     }
 }
 

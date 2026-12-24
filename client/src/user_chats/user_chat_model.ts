@@ -1,5 +1,4 @@
 import type { FetchNextPageOptions, InfiniteData, InfiniteQueryObserverResult, UseMutationResult } from "@tanstack/react-query";
-import type { ApiResponse } from "../api";
 
 export type MessageChatState = {
     media: FileViewerData[];
@@ -52,8 +51,8 @@ export type ChatMediaViewer = {
 }
 
 export type UserMessage = {
-    _id: string;
-    created_at: Date;
+    id: string;
+    created_at: string;
     hidden_for: string[];
     media: {
         url: string;
@@ -65,7 +64,7 @@ export type UserMessage = {
     message: string;
     sender_id: string;
     receiver_id: string;
-    updated_at: Date;
+    updated_at: string;
 }
 
 export type UserMessageData = {
@@ -110,9 +109,9 @@ export type WSMessage = {
 
 export type PopUpOptionData = {
     chosenMessageIds: string[];
-    clearAll: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
-    clearChosen: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
-    deleteAll: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
-    deleteChosen: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
+    clearAll: UseMutationResult<void, Error, void, unknown>;
+    clearChosen: UseMutationResult<void, Error, void, unknown>;
+    deleteAll: UseMutationResult<void, Error, void, unknown>;
+    deleteChosen: UseMutationResult<void, Error, void, unknown>;
     isProcessing: boolean;
 }

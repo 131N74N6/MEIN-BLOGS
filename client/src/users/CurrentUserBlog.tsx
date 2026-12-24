@@ -1,14 +1,14 @@
 import { SquareCheck, SquareX, Trash2 } from "lucide-react";
 import Navbar from "../styles/Navbar";
 import { useStyleStore } from "../styles/store";
-import useUserService from "./service";
+import useUserService from "./useUserService";
 import BlogTable from "../blogs/BlogTable";
-import useBlogService from "../blogs/service";
-import { useBlogStore } from "../blogs/store";
+import useBlogService from "../blogs/useBlogService";
+import { useBlogStore } from "../blogs/useBlogStore";
 import { useEffect } from "react";
 import Alert from "../styles/Alert";
-import useViewerService from "../viewers/service";
-import Loading from "../styles/Loading";
+import useViewerService from "../viewers/useViewerService";
+import Loading from "../loadings/Circle";
 
 export default function CurrentUserBlog() {
     const user = useUserService();

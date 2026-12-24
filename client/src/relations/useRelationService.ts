@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUserStore } from "../users/store";
-import { apiRequest } from "../api";
+import { useUserStore } from "../users/useUserStore";
+import { apiRequest } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
-import type { RelationDetail } from "./model";
-import { useRelationStore } from "./store";
-import { useDebounce } from "../blogs/hooks";
+import type { RelationDetail } from "./relation_model";
+import { useRelationStore } from "./useRelationStore";
+import { useDebounce } from "../blogs/useDebounce";
 
 export default function useRelationService() {
     const queryClient = useQueryClient();
@@ -25,8 +25,8 @@ export default function useRelationService() {
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam: number }) => {
             const endpoint = searcedhUser ? 
-            `/api/relations/followed/${currentUserId}?page=${pageParam}&limit=${16}&username=${searcedhUser}` : 
-            `/api/relations/followed/${currentUserId}?page=${pageParam}&limit=${16}`;
+            `/api/v1/relations/followed/${currentUserId}?page=${pageParam}&limit=${16}&username=${searcedhUser}` : 
+            `/api/v1/relations/followed/${currentUserId}?page=${pageParam}&limit=${16}`;
 
             const request = await apiRequest<RelationDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
@@ -42,7 +42,7 @@ export default function useRelationService() {
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam: number }) => {
-            const endpoint = `/api/relations/followed/${otherUserId}?page=${pageParam}&limit=${16}`;
+            const endpoint = `/api/v1/relations/followed/${otherUserId}?page=${pageParam}&limit=${16}`;
             const request = await apiRequest<RelationDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },
@@ -58,8 +58,8 @@ export default function useRelationService() {
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam: number }) => {
             const endpoint = searcedhUser ? 
-            `/api/relations/followers/${currentUserId}?page=${pageParam}&limit=${16}&username=${searcedhUser}` : 
-            `/api/relations/followers/${currentUserId}?page=${pageParam}&limit=${16}`;
+            `/api/v1/relations/followers/${currentUserId}?page=${pageParam}&limit=${16}&username=${searcedhUser}` : 
+            `/api/v1/relations/followers/${currentUserId}?page=${pageParam}&limit=${16}`;
 
             const request = await apiRequest<RelationDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
@@ -75,8 +75,7 @@ export default function useRelationService() {
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam: number }) => {
-            const endpoint = `/api/relations/followers/${otherUserId}?page=${pageParam}&limit=${16}`;
-
+            const endpoint = `/api/v1/relations/followers/${otherUserId}?page=${pageParam}&limit=${16}`;
             const request = await apiRequest<RelationDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },
@@ -86,7 +85,7 @@ export default function useRelationService() {
     const getAllYourFollowedTotal = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/relations/followed/${currentUserId}/total`;
+            const endpoint = `/api/v1/relations/followed/${currentUserId}/total`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
 
             return request.data ?? 0;
@@ -97,7 +96,7 @@ export default function useRelationService() {
     const getAllOtherFollowedTotal = useQuery({
         enabled: !!otherUserId && currentUserId !== otherUserId,
         queryFn: async () => {
-            const endpoint = `/api/relations/followed/${otherUserId}/total`;
+            const endpoint = `/api/v1/relations/followed/${otherUserId}/total`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
 
             return request.data ?? 0;
@@ -108,7 +107,7 @@ export default function useRelationService() {
     const getAllYourFollowersTotal = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/relations/followers/${currentUserId}/total`;
+            const endpoint = `/api/v1/relations/followers/${currentUserId}/total`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -118,7 +117,7 @@ export default function useRelationService() {
     const getAllOtherFollowersTotal = useQuery({
         enabled: !!otherUserId && currentUserId !== otherUserId,
         queryFn: async () => {
-            const endpoint = `/api/relations/followers/${otherUserId}/total`;
+            const endpoint = `/api/v1/relations/followers/${otherUserId}/total`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -128,7 +127,7 @@ export default function useRelationService() {
     const hasUserFollowed = useQuery({
         enabled: !!currentUserId && !!otherUserId,
         queryFn: async () => {
-            const endpoint = `/api/relations/has-followed/${currentUserId}/${otherUserId}`;
+            const endpoint = `/api/v1/relations/has-followed/${currentUserId}/${otherUserId}`;
             const request = await apiRequest<boolean>(endpoint, { method: "GET" });
             return request.data ?? false;
         },
@@ -137,7 +136,8 @@ export default function useRelationService() {
 
     const startFollowOneUserMt = useMutation({
         mutationFn: async () => {
-            return await apiRequest(`/api/relations/follow/${otherUserId}`, { method: "POST" });
+            const endpoint = `/api/v1/relations/${otherUserId}`;
+            await apiRequest(endpoint, { method: "POST" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -154,7 +154,8 @@ export default function useRelationService() {
 
     const unfollowOneUserMt = useMutation({
         mutationFn: async (followed_user_id: string) => {
-            return await apiRequest(`/api/relations/${followed_user_id}`, { method: "DELETE" });
+            const endpoint = `/api/v1/relations/${followed_user_id}`;
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);

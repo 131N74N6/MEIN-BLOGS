@@ -1,7 +1,7 @@
 import { AudioLines, Download, File, X, CircleOff } from "lucide-react";
-import type { ChatMediaViewer } from "./model";
-import { cn } from "../styles/utils";
-import { useUserChatStore } from "./store";
+import type { ChatMediaViewer } from "./user_chat_model";
+import { cn } from "../cores/cn_core";
+import { useUserChatStore } from "./useUserChatStore";
 
 export default function MediaPreview(props: ChatMediaViewer) {
     const removeMedia = useUserChatStore((state) => state.removeMedia);

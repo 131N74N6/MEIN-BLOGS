@@ -1,8 +1,8 @@
-import Loading from "../styles/Loading";
+import Circle from "../loadings/Circle";
 import Navbar from "../styles/Navbar";
 import RelationList from "./RelationList";
-import useRelationService from "./service";
-import { useRelationStore } from "./store";
+import useRelationService from "./useRelationService";
+import { useRelationStore } from "./useRelationStore";
 
 export default function YourFollowers() {
     const relation = useRelationService();
@@ -17,7 +17,7 @@ export default function YourFollowers() {
             <Navbar is_processing={isProcessing} place=""/>
             {relation.getAllYourFollowers.isLoading ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                    <Loading/>
+                    <Circle/>
                 </section>
             ) : relation.getAllYourFollowers.error ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">

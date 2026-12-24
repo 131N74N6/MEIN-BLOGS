@@ -5,9 +5,141 @@ import { uploadToCloudinary } from "../cloudinary/service";
 import { v2 } from "cloudinary";
 
 class UserChatService {
-    private checkIsInputValid(field: string, value: unknown) {
-        if (!value || value === "" || typeof value !== "string") throw new BlogApiError(400, `invalid ${field}`);
-        return value;
+    async changeMessage(props: TUserChat["change_result"]) {
+        const message = await userChatRepository.findOneMessage(props.id);
+        if (!message) throw new BlogApiError(404, "message not found");
+
+        if (message.sender_id.toString() !== props.sender_id) {
+            throw new BlogApiError(403, "you are not allowed to change this message");
+        }
+
+        await userChatRepository.changeMessage(props);
+    }
+
+    async clearAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
+        const chats = await userChatRepository.findAllMessages(props);
+        if (chats.length === 0) throw new BlogApiError(404, "Message not found");
+
+        const toDeleteChatPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id === props.receiver_id);
+        });
+
+        const toDeleteChatTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id === props.receiver_id);
+        });
+        
+        await this.executeDeletions({ 
+            chatsToDeletePermanently: toDeleteChatPermanent, 
+            chatsToDeleteTemporarily: [],
+            chatsToHide: toDeleteChatTemporary,
+            senderId: props.sender_id
+        });
+    }
+
+    async clearChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id">) {
+        const chats = await userChatRepository.findAllMessagesByIds(props.message_ids);
+        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
+
+        const toDeleteChatPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id);
+        });
+
+        const toDeleteChatTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id);
+        });
+
+        await this.executeDeletions({
+            chatsToDeletePermanently: toDeleteChatPermanent,
+            chatsToDeleteTemporarily: [],
+            chatsToHide: toDeleteChatTemporary,
+            senderId: props.sender_id
+        });
+    }
+
+    async deleteAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
+        const chats = await userChatRepository.findAllMessages(props);
+        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
+
+        const toDeleteOwnPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
+        });
+
+        const toDeleteOwnTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
+        });
+
+        const toDeleteOtherPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
+        });
+
+        const toDeleteOtherTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
+        });
+
+        const toHideDeletedChat = chats.filter(chat => {
+            return !chat.hidden_for.includes(props.receiver_id) && chat.message === "This message has been deleted";
+        });
+        
+        const toRemoveDeletedChat = chats.filter(chat => {
+            return chat.hidden_for.includes(props.receiver_id) && chat.message === "This message has been deleted";
+        });
+
+        await this.executeDeletions({
+            chatsToDeletePermanently: [
+                ...toDeleteOwnPermanent, ...toDeleteOtherPermanent, ...toRemoveDeletedChat
+            ],
+            chatsToDeleteTemporarily: toDeleteOwnTemporary,
+            chatsToHide: [...toDeleteOtherTemporary, ...toHideDeletedChat],
+            senderId: props.sender_id
+        });
+    }
+
+    async deleteChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id">) {
+        const chats = await userChatRepository.findAllMessagesByIds(props.message_ids);
+        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
+
+        const toDeleteOwnPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
+        });
+
+        const toDeleteOwnTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
+        });
+
+        const toDeleteOtherPermanent = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
+        });
+
+        const toDeleteOtherTemporary = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id) &&
+            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
+        });
+
+        const toHideDeletedChat = chats.filter(chat => {
+            return !chat.hidden_for.some((id) => id.toString() === props.receiver_id) && 
+            chat.message === "This message has been deleted";
+        });
+        
+        const toRemoveDeletedChat = chats.filter(chat => {
+            return chat.hidden_for.some((id) => id.toString() === props.receiver_id) && 
+            chat.message === "This message has been deleted";
+        });
+
+        await this.executeDeletions({
+            chatsToDeletePermanently: [
+                ...toDeleteOwnPermanent, ...toDeleteOtherPermanent, ...toRemoveDeletedChat
+            ],
+            chatsToDeleteTemporarily: toDeleteOwnTemporary,
+            chatsToHide: [...toDeleteOtherTemporary, ...toHideDeletedChat],
+            senderId: props.sender_id
+        });
     }
 
     private async executeDeletions(props: ExecuteDelete) {
@@ -49,153 +181,7 @@ class UserChatService {
         props.operations.push(props.deleteFn(ids));
     }
 
-    async changeMessage(props: TUserChat["change_result"]) {
-        const updatedMessage = this.checkIsInputValid("message", props.message);
-
-        const message = await userChatRepository.findOneMessage(props.id);
-        if (!message) throw new BlogApiError(404, "message not found");
-
-        if (message.sender_id.toString() !== props.sender_id) {
-            throw new BlogApiError(403, "you are not allowed to change this message");
-        }
-
-        await userChatRepository.changeMessage({ 
-            id: props.id.trim(), 
-            message: updatedMessage, 
-            receiver_id: props.receiver_id.trim(),
-            sender_id: props.sender_id.trim() 
-        });
-    }
-
-    async clearAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
-        const chats = await userChatRepository.findAllMessages(props);
-        if (chats.length === 0) throw new BlogApiError(404, "Message not found");
-
-        const toDeleteChatPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id);
-        });
-
-        const toDeleteChatTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id);
-        });
-        
-        await this.executeDeletions({ 
-            chatsToDeletePermanently: toDeleteChatPermanent, 
-            chatsToDeleteTemporarily: [],
-            chatsToHide: toDeleteChatTemporary,
-            senderId: props.sender_id
-        });
-    }
-
-    async clearChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id">) {
-        const chats = await userChatRepository.findAllMessagesByIds(props.message_ids);
-        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
-
-        const toDeleteChatPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id);
-        });
-
-        const toDeleteChatTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id);
-        });
-
-        await this.executeDeletions({
-            chatsToDeletePermanently: toDeleteChatPermanent,
-            chatsToDeleteTemporarily: [],
-            chatsToHide: toDeleteChatTemporary,
-            senderId: props.sender_id
-        });
-    }
-
-    async deleteAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
-        const chats = await userChatRepository.findAllMessages(props);
-        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
-
-        const toDeleteOwnPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
-        });
-
-        const toDeleteOwnTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
-        });
-
-        const toDeleteOtherPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
-        });
-
-        const toDeleteOtherTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
-        });
-
-        const toHideDeletedChat = chats.filter(chat => {
-            return !chat.hidden_for.includes(props.receiver_id) && chat.message === "This message has been deleted";
-        });
-        
-        const toRemoveDeletedChat = chats.filter(chat => {
-            return chat.hidden_for.includes(props.receiver_id) && chat.message === "This message has been deleted";
-        });
-
-        await this.executeDeletions({
-            chatsToDeletePermanently: [
-                ...toDeleteOwnPermanent, ...toDeleteOtherPermanent, ...toRemoveDeletedChat
-            ],
-            chatsToDeleteTemporarily: toDeleteOwnTemporary,
-            chatsToHide: [...toDeleteOtherTemporary, ...toHideDeletedChat],
-            senderId: props.sender_id
-        });
-
-        const affectedIds = toDeleteOwnTemporary.map(message => message.id.toString());
-    }
-
-    async deleteChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id") {
-        const chats = await userChatRepository.findAllMessagesByIds(props.message_ids);
-        if (chats.length === 0) throw new BlogApiError(404, "messages not found");
-
-        const toDeleteOwnPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
-        });
-
-        const toDeleteOwnTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.receiver_id && chat.sender_id.toString() === props.sender_id);
-        });
-
-        const toDeleteOtherPermanent = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
-        });
-
-        const toDeleteOtherTemporary = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) &&
-            (chat.receiver_id.toString() === props.sender_id && chat.sender_id.toString() === props.receiver_id);
-        });
-
-        const toHideDeletedChat = chats.filter(chat => {
-            return !chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) && 
-            chat.message === "This message has been deleted";
-        });
-        
-        const toRemoveDeletedChat = chats.filter(chat => {
-            return chat.hidden_for.some((id: ObjectId) => id.toString() === props.receiver_id) && 
-            chat.message === "This message has been deleted";
-        });
-
-        await this.executeDeletions({
-            chatsToDeletePermanently: [
-                ...toDeleteOwnPermanent, ...toDeleteOtherPermanent, ...toRemoveDeletedChat
-            ],
-            chatsToDeleteTemporarily: toDeleteOwnTemporary,
-            chatsToHide: [...toDeleteOtherTemporary, ...toHideDeletedChat],
-            senderId: props.sender_id
-        });
-    }
-
-    async getAllMessages(props: Omit<TUserChat["filtered"], "message_ids") {
+    async getAllMessages(props: Omit<TUserChat["filtered"], "message_ids">) {
         return await userChatRepository.getAllMessages(props);
     }
 
@@ -207,14 +193,11 @@ class UserChatService {
 
     async sendMessage(props: TUserChat["add_raw"]) {
         let selectedMedia: any[] = [];
-        let newMessage = "";
+        const newMessage = props.message !== undefined ? props.message : "";
         const chosenFile = Array.isArray(props.media) ? props.media : (props.media ? [props.media] : []);
 
-        if (props.message) newMessage = this.checkIsInputValid("message", props.message); 
-        if (!newMessage && chosenFile.length === 0) throw new BlogApiError(400, "message or media is required");
-
-        if (chosenFile.length > 14) {
-            throw new BlogApiError(400, "only accept 14 files or less");
+        if (chosenFile.length > 10) {
+            throw new BlogApiError(400, "only accept 10 files or less");
         }
     
         if (chosenFile.length > 0) {
@@ -237,7 +220,7 @@ class UserChatService {
             selectedMedia = await Promise.all(uploadPromises);
         }
 
-        const message = await userChatRepository.sendMessage({
+        await userChatRepository.sendMessage({
             media: selectedMedia,
             message: newMessage,
             receiver_id: props.receiver_id,

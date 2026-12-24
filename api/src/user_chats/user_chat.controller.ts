@@ -2,40 +2,33 @@ import { TUserChat } from "./user_chat.model";
 import userChatService from "./user_chat.service";
 
 class UserChatController {
-    async changeMessage(data: TUserChat["change_result"]) {
-        await userChatService.changeMessage(data);
+    async changeMessage(props: TUserChat["change_result"]) {
+        await userChatService.changeMessage(props);
         return { message: "chat updated successfully", success: true };
     }
 
-    async clearAllMessages(data: Omit<TUserChat["delete_chat"], "message_ids">) {
-        await userChatService.clearAllMessages(data);
+    async clearAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
+        await userChatService.clearAllMessages(props);
         return { message: "all messages has cleared successfully", success: true };
     }
 
-    async clearChosenMessages(data: TUserChat["delete_chat"]) {
-        await userChatService.clearChosenMessages(data);
+    async clearChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id">) {
+        await userChatService.clearChosenMessages(props);
         return { message: "chosen messages has cleared successfully", success: true };
     }
 
-    async deleteAllMessages(data: Omit<TUserChat["delete_chat"], "message_ids">) {
-        await userChatService.deleteAllMessages(data);
+    async deleteAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
+        await userChatService.deleteAllMessages(props);
         return { message: "all messages has deleted successfully", success: true };
     }
 
-    async deleteChosenMessages(data: TUserChat["delete_chat"]) {
-        await userChatService.deleteChosenMessages(data);
+    async deleteChosenMessages(props: Pick<TUserChat["filtered"], "message_ids" | "receiver_id" | "sender_id">) {
+        await userChatService.deleteChosenMessages(props);
         return { message: "chosen messages has deleted successfully", success: true };
     }
 
-    async getAllMessages(data: Omit<TUserChat["pagination"], "skip">) {
-        const page = data.page;
-        const limit = data.limit;
-        const skip = (page - 1) * limit;
-
-        const chats = await userChatService.getAllMessages({
-            limit: limit, skip: skip, receiver_id: data.receiver_id, sender_id: data.sender_id
-        });
-
+    async getAllMessages(props: Omit<TUserChat["filtered"], "message_ids">) {
+        const chats = await userChatService.getAllMessages(props);
         return { data: chats, message: "user chats retrieved successfully", success: true };
     }
 

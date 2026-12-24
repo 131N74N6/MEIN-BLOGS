@@ -1,5 +1,4 @@
 import type { FetchNextPageOptions, InfiniteData, InfiniteQueryObserverResult, UseMutationResult } from "@tanstack/react-query";
-import type { ApiResponse } from "../api";
 
 export type BlogInfoState = {
     blogIdToggle: (blogIdParam: string) => void;
@@ -61,10 +60,10 @@ export type BlogWindowState = {
 }
 
 export type BlogDetail = {
-    _id: string;
+    id: string;
     blog_owner_id: string;
-    blog_owner_profile_picture: string | null;
     blog_owner_name: string;
+    blog_owner_profile_picture: string;
     created_at: Date;
     content: string;
     language: string;
@@ -80,23 +79,23 @@ export type BlogDetail = {
 }
 
 export type BlogRowData = {
-    data: Pick<BlogDetail, "_id" | "blog_owner_id" | "title" | "created_at" | "language">;
+    data: Pick<BlogDetail, "id" | "blog_owner_id" | "title" | "created_at" | "language">;
     is_processing: boolean;
-    see_one_blog_mt: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
+    see_one_blog_mt: UseMutationResult<void, Error, void, unknown>;
 }
 
 export type BlogTableData = {
-    data: Pick<BlogDetail, "_id" | "blog_owner_id" | "title" | "created_at" | "language">[];
+    data: Pick<BlogDetail, "id" | "blog_owner_id" | "title" | "created_at" | "language">[];
     fetch_next_page: (options?: FetchNextPageOptions | undefined) => Promise<InfiniteQueryObserverResult<InfiniteData<any, unknown>, Error>>
     has_next_page: boolean;
     is_fetching_next_page: boolean;
     is_processing: boolean;
-    see_one_blog_mt: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>
+    see_one_blog_mt: UseMutationResult<void, Error, void, unknown>;
 }
 
 export type BlogCardData = {
     data: Omit<BlogDetail, "updated_at">;
-    seeOneBlogMt: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
+    seeOneBlogMt: UseMutationResult<void, Error, void, unknown>;
 }
 
 export type BlogGridData = {
@@ -105,5 +104,5 @@ export type BlogGridData = {
     hasNextPage: boolean;
     isFetchingNextPage: boolean;
     isProcessing: boolean;
-    seeOneBlogMt: UseMutationResult<ApiResponse<unknown>, Error, void, unknown>;
+    seeOneBlogMt: UseMutationResult<void, Error, void, unknown>;
 }

@@ -1,6 +1,6 @@
 import { Navigate } from "react-router-dom";
-import Loading from "../styles/Loading";
-import useAuthService from "./service";
+import Loading from "../loadings/Circle";
+import useAuthService from "./useAuthService";
 
 interface ProtectedRouteIntrf {
     children: React.ReactNode;

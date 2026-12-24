@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import Navbar from "../styles/Navbar";
-import useBlogService from "./service";
+import useBlogService from "./useBlogService";
 import Quill from "quill";
-import { useBlogStore } from "./store";
+import { useBlogStore } from "./useBlogStore";
 import { Image, X } from "lucide-react";
 import { useStyleStore } from "../styles/store";
 import Alert from "../styles/Alert";

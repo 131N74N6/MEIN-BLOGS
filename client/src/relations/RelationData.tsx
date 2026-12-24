@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import type { RelationDetail } from "./model";
-import { useUserStore } from "../users/store";
+import type { RelationDetail } from "./relation_model";
+import { useUserStore } from "../users/useUserStore";
 
 export default function RelationData(relation: RelationDetail) {
     const navigate = useNavigate();
@@ -20,8 +20,8 @@ export default function RelationData(relation: RelationDetail) {
     }
 
     return (
-        <div className="flex cursor-pointer flex-row p-2 rounded-lg bg-zinc-100 gap-2" key={`relation-${relation._id}`}>
-            {relation.profile_picture !== null ? (
+        <div className="flex cursor-pointer flex-row p-2 rounded-lg bg-zinc-100 gap-2" key={`relation-${relation.id}`}>
+            {relation.user_profile_picture !== "-" ? (
                 <button 
                     className="w-8 h-8 rounded-full bg-purple-600 text-white font-medium text-sm" 
                     disabled={relation.is_processing}
@@ -31,7 +31,7 @@ export default function RelationData(relation: RelationDetail) {
                     <img 
                         className="w-full h-full object-cover rounded-full" 
                         alt={`profile-picture-${relation.user_id}`}
-                        src={relation.profile_picture}
+                        src={relation.user_profile_picture}
                     />
                 </button>
             ) : (

@@ -1,7 +1,7 @@
-import Loading from "../styles/Loading";
+import Circle from "../loadings/Circle";
 import Navbar from "../styles/Navbar";
 import RelationList from "./RelationList";
-import useRelationService from "./service";
+import useRelationService from "./useRelationService";
 
 export default function OtherFollowed() {
     const relation = useRelationService();
@@ -13,7 +13,7 @@ export default function OtherFollowed() {
             <Navbar is_processing={isProcessing} place=""/>
             {relation.getAllOtherFollowed.isLoading ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                    <Loading/>
+                    <Circle/>
                 </section>
             ) : relation.getAllOtherFollowed.error ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">

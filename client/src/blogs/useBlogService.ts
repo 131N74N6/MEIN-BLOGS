@@ -1,14 +1,14 @@
 import  DOMPurify from "dompurify";
 import { marked } from "marked";
-import { useBlogStore } from "./store";
-import { useUserStore } from "../users/store";
+import { useBlogStore } from "./useBlogStore";
+import { useUserStore } from "../users/useUserStore";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef } from "react";
-import { apiRequest, apiUpload } from "../api";
-import type { BlogDetail } from "./model";
+import { apiRequest, apiUpload } from "../cores/api_core";
+import type { BlogDetail } from "./blog_model";
 import { useStyleStore } from "../styles/store";
 import { useNavigate } from "react-router-dom";
-import { useDebounce } from "./hooks";
+import { useDebounce } from "./useDebounce";
 
 export default function useBlogService() {
     const navigate = useNavigate();
@@ -63,15 +63,17 @@ export default function useBlogService() {
     }
 
     const changeOneBlogMt = useMutation({
-        mutationFn: async (id: string) => {
-            const endpoint = `/api/blogs/remake/${id}`;
+        mutationFn: async () => {
+            const endpoint = "/api/v1/blogs";
+
             const updateBlogForm = new FormData();
             updateBlogForm.append("language", newLanguage.trim().toLowerCase());
             updateBlogForm.append("title", newTitle.trim());
             updateBlogForm.append("content", newContent.trim());
+            if (blogId) updateBlogForm.append("id", blogId.trim());
             if (newMedia) updateBlogForm.append("media", newMedia);
 
-            return await apiUpload(endpoint, updateBlogForm, "PUT");
+            await apiUpload(endpoint, updateBlogForm, "PUT");
         },
         onError: (error) => {
             setMessage(error.message || "failed to edit and save blog. try again later");
@@ -93,23 +95,23 @@ export default function useBlogService() {
 
     const createNewBlogMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/blogs/create`;
+            const endpoint = `/api/v1/blogs`;
             const newBlogForm = new FormData();
             newBlogForm.append("language", language.trim().toLowerCase());
             newBlogForm.append("title", title.trim());
             newBlogForm.append("content", content.trim());
             if (media) newBlogForm.append("media", media);
 
-            return await apiUpload(endpoint, newBlogForm, "POST");
+            await apiUpload(endpoint, newBlogForm, "POST");
         },
         onError: (error) => {
             setMessage(error.message || "failed to upload blog. try again later");
         },
         onSuccess: () => {
+            if (titleSearch !== "") queryClient.invalidateQueries({ queryKey: [`user-blogs-${currentUserId}-${titleSearch}`] });
             queryClient.invalidateQueries({ queryKey: ["all-blogs"] });
             queryClient.invalidateQueries({ queryKey: [`all-blogs-${titleSearch}`] });
             queryClient.invalidateQueries({ queryKey: [`user-blogs-${currentUserId}`] });
-            if (titleSearch !== "") queryClient.invalidateQueries({ queryKey: [`user-blogs-${currentUserId}-${titleSearch}`] });
             queryClient.invalidateQueries({ queryKey: [`user-blogs-total-${currentUserId}`] });
             setContent("");
             setMedia(null);
@@ -122,8 +124,8 @@ export default function useBlogService() {
 
     const deleteAllCurrentUserBlogsMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/blogs/rm-all`;
-            return await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = "/api/v1/blogs";
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -144,9 +146,9 @@ export default function useBlogService() {
 
     const deleteChosenCurrentUserBlogMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/blogs/rm-chosen`;
+            const endpoint = "/api/v1/blogs/chosen";
             const data = JSON.stringify({ blogs_ids: chosenBlogsIds });
-            return await apiRequest(endpoint, { body: data, method: "DELETE" });
+            await apiRequest(endpoint, { body: data, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -167,8 +169,9 @@ export default function useBlogService() {
 
     const generateNewBlogMt = useMutation({
         mutationFn: async () => {
-            const ingredients = JSON.stringify({ language: language.trim(), title: title.trim() });
-            return await apiRequest<string>(`/api/blogs/generate`, { body: ingredients, method: "POST" });
+            const endpoint = "/api/v1/blogs/generate";
+            const data = JSON.stringify({ language: language.trim(), title: title.trim() });
+            return await apiRequest<string>(endpoint, { body: data, method: "POST" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -191,8 +194,8 @@ export default function useBlogService() {
         queryKey: titleSearch ? [`all-blogs-${titleSearch}`] : ["all-blogs"],
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
             const endpoint = titleSearch ? 
-            `/api/blogs/show-all?page=${pageParam}&limit=${16}&title=${titleSearch}` : 
-            `/api/blogs/show-all?page=${pageParam}&limit=${16}`;
+            `/api/v1/blogs?page=${pageParam}&limit=${16}&title=${titleSearch}` : 
+            `/api/v1/blogs?page=${pageParam}&limit=${16}`;
             
             const request = await apiRequest<BlogDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
@@ -213,8 +216,8 @@ export default function useBlogService() {
 
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
             const endpoint = titleSearch ? 
-            `/api/blogs/user/${currentUserId}?page=${pageParam}&limit=${16}&title=${titleSearch}` :
-            `/api/blogs/user/${currentUserId}?page=${pageParam}&limit=${16}`;
+            `/api/v1/blogs/mine/${currentUserId}?page=${pageParam}&limit=${16}&title=${titleSearch}` :
+            `/api/v1/blogs/mine/${currentUserId}?page=${pageParam}&limit=${16}`;
 
             const request = await apiRequest<BlogDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
@@ -235,8 +238,8 @@ export default function useBlogService() {
 
         queryFn: async ({ pageParam = 1 }: { pageParam?: number }) => {
             const endpoint = titleSearch ? 
-            `/api/blogs/user/${otherUserId}?page=${pageParam}&limit=${16}&title=${titleSearch}` :
-            `/api/blogs/user/${otherUserId}?page=${pageParam}&limit=${16}`;
+            `/api/v1/blogs/mine/${otherUserId}?page=${pageParam}&limit=${16}&title=${titleSearch}` :
+            `/api/v1/blogs/mine/${otherUserId}?page=${pageParam}&limit=${16}`;
 
             const request = await apiRequest<BlogDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
@@ -246,7 +249,7 @@ export default function useBlogService() {
     const getAllCurrentUserBlogsTotal = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/blogs/user/total/${currentUserId}`;
+            const endpoint = `/api/v1/blogs/mine/total/${currentUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -256,7 +259,7 @@ export default function useBlogService() {
     const getAllOtherUserBlogsTotal = useQuery({
         enabled: !!otherUserId && otherUserId !== currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/blogs/user/total/${otherUserId}`;
+            const endpoint = `/api/v1/blogs/mine/total/${otherUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             
             return request.data ?? 0;
@@ -267,7 +270,7 @@ export default function useBlogService() {
     const getOneBlogContent = useQuery({
         enabled: !!blogId,
         queryFn: async () => {
-            const endpoint = `/api/blogs/show/${blogId}`;
+            const endpoint = `/api/v1/blogs/${blogId}`;
             const request = await apiRequest<BlogDetail>(endpoint, { method: "GET" });
             return request.data;
         },

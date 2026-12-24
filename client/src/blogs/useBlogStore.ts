@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { StateCreator } from "zustand";
-import type { BlogInfoState, BlogWindowState, EditBlogState } from "./model";
+import type { BlogInfoState, BlogWindowState, EditBlogState } from "./blog_model";
 
 type Union = BlogInfoState & BlogWindowState & EditBlogState & EditBlogState;
 

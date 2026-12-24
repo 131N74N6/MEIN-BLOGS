@@ -1,20 +1,19 @@
-import supabase from "../database/firebase.service";
+import { db } from "../database/firebase.service";
 import { TViewer } from "./viewer.model";
 import { BlogApiError } from "../error/service";
 
 class ViewerRepository {
-    private blogs = () => supabase.from("blogs");
-    private users = () => supabase.from("user");
-    private viewers = () => supabase.from("viewers");
+    private blogs = db.collection("blogs");
+    private users = db.collection("user");
+    private viewers = db.collection("viewers");
 
     async hasUserSeenThisBlog(props: Pick<TViewer["add"], "blog_id" | "user_id">) {
-        const user = await this.viewers()
-        .select("*", { count: "exact", head: true })
-        .eq("blog_id", props.blog_id)
-        .eq("user_id", props.user_id);
+        const viewer = await this.viewers
+        .where("blog_id", "==", props.blog_id.trim())
+        .where("user_id", "==", props.user_id.trim())
+        .get();
 
-        const hasSeen = (user.count ?? 0) > 0 ? true : false;
-        return hasSeen;
+        return !viewer.empty;
     }
 
     async getAllBlogViewers(props: Omit<TViewer["filtered"], "blog_owner_id">) {
@@ -22,54 +21,58 @@ class ViewerRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        const viewers = await this.viewers()
-        .select("blog_owner_id, created_at, profile_picture, user_id, username")
-        .eq("blog_id", props.blog_id)
-        .range(skip, skip + limit - 1);
+        const viewers = await this.viewers
+        .where("blog_id", "==", props.blog_id.trim())
+        .limit(limit)
+        .offset(skip)
+        .get();
 
-        return viewers.data ?? [];
+        return viewers.docs.map((viewer) => this.toViewerDoc(viewer));
     }
 
     async getAllBlogViewersTotal(blog_id: string) {
-        const viewer = await this.viewers()
-        .select("*", { count: "exact", head: true })
-        .eq("blog_id", blog_id);
+        const viewer = await this.viewers
+        .where("blog_id", "==", blog_id.trim())
+        .count()
+        .get();
         
-        return viewer.count ?? 0;
+        return viewer.data().count;
     }
 
     async getReceivedBlogViewersTotalForCurrentUser(blog_owner_id: string) {
-        const viewer = await this.viewers()
-        .select("*", { count: "exact", head: true })
-        .eq("blog_owner_id", blog_owner_id);
+        const viewer = await this.viewers
+        .where("blog_owner_id", "==", blog_owner_id.trim())
+        .count()
+        .get();
         
-        return viewer.count ?? 0;
+        return viewer.data().count;
     }
 
-    async seeOneBlog(props: Omit<TViewer["add"], "created_at" | "username" | "profile_picture">) {
-        const blog = await this.blogs()
-        .select("id")
-        .eq("id", props.blog_id)
-        .single();
+    async seeOneBlog(props: Pick<TViewer["add"], "blog_id"| "blog_owner_id" | "user_id">) {
+        const blogSnap = await this.blogs.doc(props.blog_id.trim()).get();
+        if (!blogSnap.exists) throw new BlogApiError(404, "blog not found");
 
-        const user = await this.users()
-        .select("id, image, username")
-        .eq("id", props.user_id)
-        .single();
+        const blog = blogSnap.data();
+        if (!blog) throw new BlogApiError(404, "failed to get blog");
 
-        if (!blog || !blog.data) throw new BlogApiError(404, "blog not found");
-        if (!user || !user.data) throw new BlogApiError(404, "blog not found");
+        const userSnap = await this.users.doc(props.user_id.trim()).get();
+        if (!userSnap.exists) throw new BlogApiError(404, "user not found");
 
-        await this.viewers().insert({
-            created_at: new Date(),
+        const user = userSnap.data();
+        if (!user) throw new BlogApiError(404, "failed to get user");
+
+        await this.viewers.add({
+            created_at: new Date().toISOString(),
             blog_id: blog.data.id, 
-            blog_owner_id: props.blog_owner_id,
-            user_id: user.data.id, 
-            username: user.data.username,
-            profile_picture: user.data.image
-        })
-        .select()
-        .single();
+            blog_owner_id: props.blog_owner_id.trim(),
+            user_id: user.id.trim(), 
+            user_profile_picture: user.image.trim(),
+            username: user.name.trim()
+        });
+    }
+
+    private toViewerDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
+        return { id: snap.id, ...(snap.data() ?? {}) } as TViewer["data"];
     }
 }
 

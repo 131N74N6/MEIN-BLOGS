@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import type { CommentDetail } from "./model";
-import { useUserStore } from "../users/store";
+import type { CommentDetail } from "./comment_model";
+import { useUserStore } from "../users/useUserStore";
 
 export default function CommentData(comment: CommentDetail) {
     const navigate = useNavigate();
@@ -21,7 +21,7 @@ export default function CommentData(comment: CommentDetail) {
 
     return (
         <div className="flex flex-row gap-2.5 bg-zinc-100 p-2.5 rounded-lg">
-            {comment.profile_picture !== null ? (
+            {comment.user_profile_picture !== null ? (
                 <button 
                     className="w-8 h-8 cursor-pointer disabled:cursor-not-allowed rounded-full bg-purple-600 text-white font-medium text-sm" 
                     disabled={comment.isProcessing}
@@ -31,7 +31,7 @@ export default function CommentData(comment: CommentDetail) {
                     <img 
                         className="w-full h-full object-cover rounded-full" 
                         alt={`profile-picture-${comment.user_id}`}
-                        src={comment.profile_picture}
+                        src={comment.user_profile_picture}
                     />
                 </button>) : (
                 <button 

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import useAuthService from "../auth/service";
+import useAuthService from "../auths/useAuthService";
 import Navbar from "../styles/Navbar";
-import useUserService from "./service";
-import { useUserStore } from "./store";
+import useUserService from "./useUserService";
+import { useUserStore } from "./useUserStore";
 import { Camera, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 

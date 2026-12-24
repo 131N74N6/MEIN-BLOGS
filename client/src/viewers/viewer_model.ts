@@ -1,11 +1,11 @@
 import type { FetchNextPageOptions, InfiniteData, InfiniteQueryObserverResult } from "@tanstack/react-query";
 
 export type ViewerDetail = {
-    _id: string;
+    id: string;
     created_at: Date;
     is_processing: boolean;
-    profile_picture: string | null;
     user_id: string;
+    user_profile_picture: string;
     username: string;
 }
 

@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { StateCreator } from "zustand";
-import type { AuthUnion, SignInInput, SignUpInput } from "./model";
+import type { AuthUnion, SignInInput, SignUpInput } from "./auth_model";
 
 const signInStore: StateCreator<SignInInput> = (set) => ({
     emailForSignIn: "",

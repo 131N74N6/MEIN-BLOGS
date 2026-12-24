@@ -1,11 +1,10 @@
-import Loading from "../styles/Loading";
+import Circle from "../loadings/Circle";
 import Navbar from "../styles/Navbar";
-import useViewerService from "./service";
+import useViewerService from "./useViewerService";
 import ViewerList from "./ViewerList";
 
 export default function Viewers() {
     const viewer = useViewerService();
-    
     const isProcessing = viewer.isProcessing;
 
     return (
@@ -13,7 +12,7 @@ export default function Viewers() {
             <Navbar place="" is_processing={isProcessing}/>
             {viewer.getAllBlogViewers.isLoading ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                    <Loading/>
+                    <Circle/>
                 </section>
             ) : viewer.getAllBlogViewers.error ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">

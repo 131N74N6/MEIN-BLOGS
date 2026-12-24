@@ -1,17 +1,17 @@
 import { createAuthClient } from "better-auth/react";
 import { useNavigate } from "react-router-dom";
-import { useAuthStore } from "./store";
+import { useAuthStore } from "./useAuthStore";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useBlogStore } from "../blogs/store";
-import { useCommentStore } from "../comments/store";
+import { useBlogStore } from "../blogs/useBlogStore";
+import { useCommentStore } from "../comments/useCommentStore";
 import { useStyleStore } from "../styles/store";
-import { useUserStore } from "../users/store";
-import type { AuthServiceApi } from "../../../api/src/auth/model";
+import { useUserStore } from "../users/useUserStore";
+import type { AuthServiceApi } from "../../../api/src/auths/auth.model";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { useEffect } from "react";
-import { useRelationStore } from "../relations/store";
-import { useUserChatStore } from "../user_chats/store";
-import { apiRequest } from "../api";
+import { useRelationStore } from "../relations/useRelationStore";
+import { useUserChatStore } from "../user_chats/useUserChatStore";
+import { apiRequest } from "../cores/api_core";
 import useUserWebSocket from "../users/websocket";
 
 export default function useAuthService() {
@@ -141,8 +141,14 @@ export default function useAuthService() {
     const signUpMt = useMutation({
         mutationFn: async () => {
             const request = await authClient.signUp.email({
+                description: "-",
                 email: emailForSignUp.trim(), 
                 password: passwordForSignUp, 
+                image: "-",
+                image_filename: "-",
+                image_filetype: "-",
+                image_public_id: "-",
+                image_resource_type: "-",
                 name: usernameForSignUp.trim()
             });
 

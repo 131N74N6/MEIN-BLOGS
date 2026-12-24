@@ -1,13 +1,13 @@
 import { useNavigate } from "react-router-dom";
 import Navbar from "../styles/Navbar";
-import useUserChatService from "./service";
+import useUserChatService from "./useUserChatService";
 import { ArrowUp, MessageCircle } from "lucide-react";
-import { useUserChatStore } from "./store";
+import { useUserChatStore } from "./useUserChatStore";
 import { useEffect } from "react";
 import { useStyleStore } from "../styles/store";
 import Alert from "../styles/Alert";
-import { useUserStore } from "../users/store";
-import useUserService from "../users/service";
+import { useUserStore } from "../users/useUserStore";
+import useUserService from "../users/useUserService";
 import MediaPreview from "./MediaPreview";
 
 export default function ChatMediaPreview() {

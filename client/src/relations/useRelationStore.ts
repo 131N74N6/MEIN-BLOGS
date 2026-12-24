@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { RelationState } from "./model";
+import type { RelationState } from "./relation_model";
 
 export const useRelationStore = create<RelationState>((set) => ({
     searchUser: "",

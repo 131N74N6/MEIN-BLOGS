@@ -17,7 +17,7 @@ class ViewerController {
         return { data: total, message: "received viewers total retrieved successfully", success: true };
     }
 
-    async seeOneBlog(props: Omit<TViewer["add"], "created_at" | "username" | "profile_picture">) {
+    async seeOneBlog(props: Pick<TViewer["add"], "blog_id"| "blog_owner_id" | "user_id">) {
         await viewerService.seeOneBlog(props);
         return { message: "successfully access blog", success: true };
     }

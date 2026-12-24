@@ -1,11 +1,11 @@
 import { useNavigate } from "react-router-dom";
-import type { BlogCardData } from "./model";
-import { useBlogStore } from "./store";
+import type { BlogCardData } from "./blog_model";
+import { useBlogStore } from "./useBlogStore";
 import DOMPurify from "dompurify";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import { useUserStore } from "../users/store";
+import { useUserStore } from "../users/useUserStore";
 
 export default function BlogCard(blog: BlogCardData) {
     const navigate = useNavigate();
@@ -27,11 +27,11 @@ export default function BlogCard(blog: BlogCardData) {
     };
 
     const seeThisBlog = () => {
-        setBlogId(blog.data._id);
+        setBlogId(blog.data.id);
         setBlogOwnerId(blog.data.blog_owner_id);
         setOtherUserId(blog.data.blog_owner_id);
         blog.seeOneBlogMt.mutate();
-        navigate(`/users/blogs/contains/${blog.data._id}`);
+        navigate(`/users/blogs/contains/${blog.data.id}`);
     };
 
     return (
@@ -45,7 +45,7 @@ export default function BlogCard(blog: BlogCardData) {
             <h3 className="text-base font-semibold text-gray-800">{blog.data.title}</h3>
             <section className="flex gap-2.5 items-center">
                 <div className="text-gray-800 font-normal text-xs">{blog.data.blog_owner_name}</div>
-                {blog.data.blog_owner_profile_picture ? (
+                {blog.data.blog_owner_profile_picture !== "-" ? (
                     <div className="w-8 h-8">
                         <img className="w-full h-full rounded-full object-cover" src={blog.data.blog_owner_profile_picture}/>
                     </div>

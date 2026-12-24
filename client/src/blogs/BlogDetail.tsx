@@ -1,14 +1,14 @@
 import ReactMarkdown from "react-markdown";
 import Navbar from "../styles/Navbar";
-import useBlogService from "./service";
+import useBlogService from "./useBlogService";
 import DOMPurify from "dompurify";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
-import Loading from "../styles/Loading";
+import Circle from "../loadings/Circle";
 import { useNavigate } from "react-router-dom";
 import { Eye } from "lucide-react";
-import useViewerService from "../viewers/service";
-import { useUserStore } from "../users/store";
+import useViewerService from "../viewers/useViewerService";
+import { useUserStore } from "../users/useUserStore";
 
 export default function BlogDetail() {
     const navigate = useNavigate();
@@ -60,7 +60,7 @@ export default function BlogDetail() {
                 </section>
             ) : blog.getOneBlogContent.isLoading ? (
                 <section className="flex justify-center h-full items-center w-full md:w-3/4">
-                    <Loading/>
+                    <Circle/>
                 </section>
             ) : (
                 <main className="flex flex-col w-full md:w-3/4 h-full overflow-y-auto gap-2.5 p-2.5">
@@ -74,9 +74,9 @@ export default function BlogDetail() {
                             onClick={visitUser}
                         >
                             <div className="text-gray-800 font-normal text-base">{blog.getOneBlogContent.data?.blog_owner_name}</div>
-                            {blog.getOneBlogContent.data?.blog_owner_profile_picture ? (
+                            {blog.getOneBlogContent.data && blog.getOneBlogContent.data.blog_owner_profile_picture !== "-" ? (
                                 <div className="w-8 h-8">
-                                    <img className="w-full h-full rounded-full object-cover" src={blog.getOneBlogContent.data?.blog_owner_profile_picture}/>
+                                    <img className="w-full h-full rounded-full object-cover" src={blog.getOneBlogContent.data.blog_owner_profile_picture}/>
                                 </div>
                             ) : (
                                 <div className="bg-gray-900 flex justify-center items-center w-8 h-8 rounded-full">
@@ -88,7 +88,7 @@ export default function BlogDetail() {
                         <button 
                             className="flex items-center gap-2.5 cursor-pointer disabled:cursor-not-allowed"
                             disabled={isProcessing}
-                            onClick={() => navigate(`/users/blogs/contains/${blog.getOneBlogContent.data?._id}/viewers`)}
+                            onClick={() => navigate(`/users/blogs/contains/${blog.getOneBlogContent.data?.id}/viewers`)}
                             type="button"
                         >
                             <Eye size={22}/>
@@ -146,7 +146,7 @@ export default function BlogDetail() {
                         <button
                             className="cursor-pointer disabled:cursor-not-allowed bg-gray-800 text-white font-medium text-sm p-2 w-40 rounded-md hover:bg-gray-600 transition-colors"
                             disabled={isProcessing}
-                            onClick={() => navigate(`/users/blogs/contains/${blog.getOneBlogContent.data?._id}/comments/`)}
+                            onClick={() => navigate(`/users/blogs/contains/${blog.getOneBlogContent.data?.id}/comments/`)}
                             type="button"
                         >
                             Send Comments

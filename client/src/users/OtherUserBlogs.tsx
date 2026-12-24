@@ -1,13 +1,13 @@
 import Navbar from "../styles/Navbar";
 import { useStyleStore } from "../styles/store";
-import useUserService from "./service";
+import useUserService from "./useUserService";
 import BlogTable from "../blogs/BlogTable";
-import useBlogService from "../blogs/service";
+import useBlogService from "../blogs/useBlogService";
 import { useEffect } from "react";
 import Alert from "../styles/Alert";
-import useViewerService from "../viewers/service";
-import Loading from "../styles/Loading";
-import { useBlogStore } from "../blogs/store";
+import useViewerService from "../viewers/useViewerService";
+import Circle from "../loadings/Circle";
+import { useBlogStore } from "../blogs/useBlogStore";
 
 export default function OtherUserBlogs() {
     const user = useUserService();
@@ -52,7 +52,7 @@ export default function OtherUserBlogs() {
                     </section>
                 ) : blog.getAllOtherUserBlogs.isLoading ? (
                     <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                        <Loading/>
+                        <Circle/>
                     </section>
                 ) : (
                     <BlogTable 

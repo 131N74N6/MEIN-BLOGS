@@ -1,14 +1,14 @@
 import { useNavigate } from "react-router-dom";
 import Navbar from "../styles/Navbar";
-import useUserChatService from "./service";
+import useUserChatService from "./useUserChatService";
 import { MessageCircle } from "lucide-react";
 import { useEffect } from "react";
 import { useStyleStore } from "../styles/store";
 import Alert from "../styles/Alert";
-import { useUserStore } from "../users/store";
-import useUserService from "../users/service";
+import { useUserStore } from "../users/useUserStore";
+import useUserService from "../users/useUserService";
 import MediaPreview from "./MediaPreview";
-import Loading from "../styles/Loading";
+import Circle from "../loadings/Circle";
 
 export default function ChatMediaDetail() {
     const navigate = useNavigate();
@@ -73,7 +73,7 @@ export default function ChatMediaDetail() {
                 </header>
                 {userChat.getChosenMessageFilesForUser.isLoading ? (
                     <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                        <Loading/>
+                        <Circle/>
                     </section>
                 ) : userChat.getChosenMessageFilesForUser.error ? (
                     <section className="flex justify-center items-center h-full w-full md:w-3/4">

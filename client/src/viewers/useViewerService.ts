@@ -1,13 +1,12 @@
-import { useBlogStore } from "../blogs/store";
+import { useBlogStore } from "../blogs/useBlogStore";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { apiRequest } from "../api";
+import { apiRequest } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
-import type { ViewerDetail } from "./model";
-import { useUserStore } from "../users/store";
+import type { ViewerDetail } from "./viewer_model";
+import { useUserStore } from "../users/useUserStore";
 
 export default function useViewerService() {
     const queryClient = useQueryClient();
-
     const blogId = useBlogStore((state) => state.blogId);
     const blogOwnerId = useBlogStore((state) => state.blogOwnerId);
 
@@ -24,7 +23,7 @@ export default function useViewerService() {
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam: number }) => {
-            const request = await apiRequest<ViewerDetail[]>(`/api/viewers/show/${blogId}?page=${pageParam}&limit=${16}`, {
+            const request = await apiRequest<ViewerDetail[]>(`/api/v1/viewers/show/${blogId}?page=${pageParam}&limit=${16}`, {
                 method: "GET"
             });
 
@@ -36,7 +35,7 @@ export default function useViewerService() {
     const getAllBlogViewersTotal = useQuery({
         enabled: !!blogId,
         queryFn: async () => {
-            const request = await apiRequest<number>(`/api/viewers/show/total/${blogId}`, { method: "GET" });
+            const request = await apiRequest<number>(`/api/v1/viewers/total/${blogId}`, { method: "GET" });
             return request.data ?? 0;
         },
         queryKey: [`blog-viewers-total-${blogId}`]
@@ -45,7 +44,7 @@ export default function useViewerService() {
     const getTotalViewerForCurrentUser = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/viewers/users/show/total/${currentUserId}`;
+            const endpoint = `/api/v1/viewers/mine/total/${currentUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -55,7 +54,7 @@ export default function useViewerService() {
     const getTotalViewerForVisitedUser = useQuery({
         enabled: !!otherUserId && currentUserId !== otherUserId,
         queryFn: async () => {
-            const endpoint = `/api/viewers/users/show/total/${otherUserId}`;
+            const endpoint = `/api/v1/viewers/mine/total/${otherUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -64,9 +63,9 @@ export default function useViewerService() {
 
     const seeOneBlogMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/viewers/start-see`;
-            const viewerData = JSON.stringify({ blog_id: blogId, blog_owner_id: blogOwnerId });
-            return await apiRequest(endpoint, { body: viewerData, method: "POST" });
+            const endpoint = "/api/v1/viewers";
+            const data = JSON.stringify({ blog_id: blogId, blog_owner_id: blogOwnerId });
+            await apiRequest(endpoint, { body: data, method: "POST" });
         },
         onError: (error) => {
             setMessage(error.message);

@@ -5,9 +5,7 @@ import { uploadToCloudinary } from "../cloudinary/service";
 import { TBlogs } from "./blog.model";
 import { BlogApiError } from "../error/service";
 
-export const allowedFileType = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 export const allowedLanguage = ["indonesia", "inggris", "jepang", "jerman"];
-export const maxFileSize = 6 * 1024 * 1024;
 
 class BlogService {
     async changeOneBlog(props: TBlogs["change_raw"]) {
@@ -18,22 +16,16 @@ class BlogService {
             throw new BlogApiError(403, "you are not allowed to edit this blog");
         }
         
-        const blogContent = props.content !== undefined ? 
-        this.checkIsInputValid(props.content, "content", 1) : blog.content;
-
-        const blogLanguage = props.language !== undefined ? 
-        this.checkIsInputValid(props.language, "language", 1) : blog.language;
-
-        const blogTitle = props.title !== undefined ? 
-        this.checkIsInputValid(props.title, "title", 1) : blog.title;
-        
+        const blogContent = props.content !== undefined ? props.content : blog.content;
+        const blogLanguage = props.language !== undefined ? props.language : blog.language;
+        const blogTitle = props.title !== undefined ? props.title : blog.title;
         
         if (props.media) {
-            if (!allowedFileType.includes(props.media.type)) {
+            if (!props.media.type.includes("image")) {
                 throw new BlogApiError(400, "this file is not allowed");
             }
 
-            if (props.media.size > maxFileSize) {
+            if (props.media.size > (6 * 1024 * 1024)) {
                 throw new BlogApiError(400, "file size is too large");
             }
 
@@ -71,19 +63,10 @@ class BlogService {
         }
     }
 
-    private checkIsInputValid(value: unknown, fieldName: string, min: number) {
-        if (typeof value !== "string" || !value || value === "") throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        const trimmed = value.trim();
-        if (trimmed.length < min) throw new BlogApiError(400, `invalid ${fieldName}`);
-
-        return trimmed;
-    }
-
     async createNewBlog(props: TBlogs["add_raw"]) {
         if (!props.media) throw new BlogApiError(400, "file is required to make new blog");
         
-        if (!allowedFileType.includes(props.media.type)) {
+        if (!props.media.type.includes("image")) {
             throw new BlogApiError(400, "this file is not allowed");
         }
         
@@ -91,13 +74,9 @@ class BlogService {
             throw new BlogApiError(400, "this language is not supported yet");
         }
 
-        if (props.media.size > maxFileSize) {
+        if (props.media.size > (6 * 1024 * 1024)) {
             throw new BlogApiError(400, "file size is too large");
         }
-
-        const blogContent = this.checkIsInputValid(props.content, "content", 1);
-        const blogLanguage = this.checkIsInputValid(props.language, "language", 1);
-        const blogTitle = this.checkIsInputValid(props.title, "title", 1);
         
         const fileArrayBuffer = await props.media.arrayBuffer();
         const fileBuffer = Buffer.from(fileArrayBuffer);
@@ -110,11 +89,11 @@ class BlogService {
         });
 
         await blogRepository.createNewBlog({
-            content: blogContent,
+            content: props.content,
             blog_owner_id: props.blog_owner_id,
-            language: blogLanguage,
+            language: props.language,
             media: newBlogMedia,
-            title: blogTitle
+            title: props.title
         });
     }
 
@@ -128,7 +107,7 @@ class BlogService {
             throw new BlogApiError(403, "you are not allowed to delete these blogs");
         }
 
-        const blogsIds = blogs.map(blog => blog._id.toString());
+        const blogsIds = blogs.map(blog => blog.id);
         const blogsMedia = blogs.map(blog => blog.media);
         
         if (blogsMedia.length > 0) {
@@ -174,14 +153,7 @@ class BlogService {
     }
 
     async generateNewBlog(props: TBlogs["generate"]) {
-        const blogLanguage = this.checkIsInputValid(props.language, "language", 1);
-        const blogTitle = this.checkIsInputValid(props.title, "title", 1);
-
-        const generatedContent = await generateBlogContent({
-            language: blogLanguage,
-            title: blogTitle,
-        });
-
+        const generatedContent = await generateBlogContent(props);
         return generatedContent.contents;
     }
 

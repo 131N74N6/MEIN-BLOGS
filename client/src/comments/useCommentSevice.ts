@@ -1,10 +1,10 @@
-import { useBlogStore } from "../blogs/store";
-import { apiRequest } from "../api";
+import { useBlogStore } from "../blogs/useBlogStore";
+import { apiRequest } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
-import type { CommentDetail } from "./model";
-import { useCommentStore } from "./store";
+import type { CommentDetail } from "./comment_model";
+import { useCommentStore } from "./useCommentStore";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUserStore } from "../users/store";
+import { useUserStore } from "../users/useUserStore";
 
 export default function useCommentSevice() {
     const queryClient = useQueryClient();
@@ -22,9 +22,9 @@ export default function useCommentSevice() {
 
     const createNewCommentMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/comments/create/${blogId}`;
-            const newComment = JSON.stringify({ blog_owner_id: blogOwnerId, text: commentText.trim() });
-            return await apiRequest(endpoint, { body: newComment, method: "POST" });
+            const endpoint = "/api/v1/comments";
+            const data = JSON.stringify({ blog_id: blogId, blog_owner_id: blogOwnerId, text: commentText.trim() });
+            await apiRequest(endpoint, { body: data, method: "POST" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -47,7 +47,7 @@ export default function useCommentSevice() {
         initialPageParam: 1,
         queryKey: [`blog-comments-${blogId}`],
         queryFn: async ({ pageParam = 1}: { pageParam?: number}) => {
-            const endpoint = `/api/comments/show/${blogId}?page=${pageParam}&limit=${16}`;
+            const endpoint = `/api/v1/comments/${blogId}?page=${pageParam}&limit=${16}`;
             const request = await apiRequest<CommentDetail[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         }
@@ -57,7 +57,7 @@ export default function useCommentSevice() {
         enabled: !!blogId,
         queryKey: [`blog-comments-total-${blogId}`],
         queryFn: async () => {
-            const endpoint = `/api/comments/show/total/${blogId}`;
+            const endpoint = `/api/v1/comments/total/${blogId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -67,7 +67,7 @@ export default function useCommentSevice() {
     const getTotalCommentForCurrentUser = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const endpoint = `/api/comments/users/show/total/${currentUserId}`;
+            const endpoint = `/api/v1/comments/mine/total/${currentUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },
@@ -77,7 +77,7 @@ export default function useCommentSevice() {
     const getTotalCommentForVisitedUser = useQuery({
         enabled: !!otherUserId && currentUserId !== otherUserId,
         queryFn: async () => {
-            const endpoint = `/api/comments/users/show/total/${otherUserId}`;
+            const endpoint = `/api/v1/comments/mine/total/${otherUserId}`;
             const request = await apiRequest<number>(endpoint, { method: "GET" });
             return request.data ?? 0;
         },

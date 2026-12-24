@@ -1,11 +1,11 @@
 import { Eye, File, MessageCircle, UserCheck, UserPlus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../styles/Navbar";
-import useRelationService from "../relations/service";
-import useAuthService from "./service";
-import useBlogService from "../blogs/service";
-import useCommentSevice from "../comments/service";
-import useViewerService from "../viewers/service";
+import useRelationService from "../relations/useRelationService";
+import useAuthService from "./useAuthService";
+import useBlogService from "../blogs/useBlogService";
+import useCommentSevice from "../comments/useCommentSevice";
+import useViewerService from "../viewers/useViewerService";
 
 export default function CurrentUser() {
     const navigate = useNavigate();

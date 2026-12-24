@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useUserStore } from "../users/store";
+import { useUserStore } from "../users/useUserStore";
 import ChatData from "./ChatData";
-import type { UserMessageDataList } from "./model";
+import type { UserMessageDataList } from "./user_chat_model";
 
 export default function ChatList(data: UserMessageDataList) {
     const currentUserId = useUserStore((state) => state.currentUserId);

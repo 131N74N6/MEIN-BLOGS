@@ -1,10 +1,10 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUserStore } from "../users/store";
-import { apiRequest, apiUpload } from "../api";
+import { useUserStore } from "../users/useUserStore";
+import { apiRequest, apiUpload } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
-import { useUserChatStore } from "./store";
+import { useUserChatStore } from "./useUserChatStore";
 import { useEffect, useRef } from "react";
-import type { FileViewerData, UserMessage } from "./model";
+import type { FileViewerData, UserMessage } from "./user_chat_model";
 import { userChatWebSocket } from './websocket';
 
 export default function useUserChatService() {
@@ -34,7 +34,7 @@ export default function useUserChatService() {
     const getSessionToken = useQuery({
         enabled: !!currentUserId,
         queryFn: async () => {
-            const response = await apiRequest<string>("/api/users/session", { method: "GET" });
+            const response = await apiRequest<string>("/api/v1/users/session", { method: "GET" });
             return response.data;
         },
         queryKey: [`user-session-token-${currentUserId}`],
@@ -165,11 +165,10 @@ export default function useUserChatService() {
 
     const changeMessageMt = useMutation({
         mutationFn: async (id: string) => {
-            const endpoint = "/api/chats/remake";
+            const endpoint = "/api/v1/user-chats";
             const message = messageChat?.trim() ?? "";
-
-            const newMessage = JSON.stringify({ _id: id, message: message, receiver_id: otherUserId });
-            return await apiRequest<UserMessage>(endpoint, { body: newMessage, method: "PUT" });
+            const data = JSON.stringify({ id: id, message: message, receiver_id: otherUserId });
+            await apiRequest(endpoint, { body: data, method: "PUT" });
         },
         onError: (error) => {
             setMessage(error.message || "Failed to edit message");
@@ -187,8 +186,8 @@ export default function useUserChatService() {
 
     const clearAllMessagesMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/chats/clear-all/${otherUserId}`;
-            return await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = `/api/v1/user-chats/clear-all/${otherUserId}`;
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -205,14 +204,9 @@ export default function useUserChatService() {
 
     const clearChosenMessagesMt = useMutation({
         mutationFn: async () => {
-            const endpoint = "/api/chats/clear-chosen";
-
-            const deletedMessages = JSON.stringify({ 
-                receiver_id: otherUserId, 
-                message_ids: chosenMessageIds 
-            });
-
-            return await apiRequest(endpoint, { body: deletedMessages, method: "DELETE"  });
+            const endpoint = "/api/v1/user-chats/clear-chosen";
+            const data = JSON.stringify({ receiver_id: otherUserId, message_ids: chosenMessageIds });
+            await apiRequest(endpoint, { body: data, method: "DELETE"  });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -230,8 +224,8 @@ export default function useUserChatService() {
 
     const deleteAllMessagesMt = useMutation({
         mutationFn: async () => {
-            const endpoint = `/api/chats/rm-all/${otherUserId}`;
-            return await apiRequest(endpoint, { method: "DELETE" });
+            const endpoint = `/api/v1/user-chats/rm-all/${otherUserId}`;
+            await apiRequest(endpoint, { method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -249,14 +243,9 @@ export default function useUserChatService() {
 
     const deleteChosenMessagesMt = useMutation({
         mutationFn: async () => {
-            const endpoint = "/api/chats/rm-chosen";
-
-            const deletedMessages = JSON.stringify({ 
-                receiver_id: otherUserId, 
-                message_ids: chosenMessageIds 
-            });
-
-            return await apiRequest(endpoint, { body: deletedMessages, method: "DELETE" });
+            const endpoint = "/api/v1/user-chats/rm-chosen";
+            const deletedMessages = JSON.stringify({ receiver_id: otherUserId, message_ids: chosenMessageIds });
+            await apiRequest(endpoint, { body: deletedMessages, method: "DELETE" });
         },
         onError: (error) => {
             setMessage(error.message);
@@ -281,7 +270,7 @@ export default function useUserChatService() {
         },
         initialPageParam: 1,
         queryFn: async ({ pageParam = 1}: { pageParam?: number }) => {
-            const endpoint = `/api/chats/show?receiver_id=${otherUserId}&page=${pageParam}&limit=${52}`;
+            const endpoint = `/api/v1/user-chats?receiver_id=${otherUserId}&page=${pageParam}&limit=${52}`;
             const request = await apiRequest<UserMessage[]>(endpoint, { method: "GET" });
             return request.data ?? [];
         },
@@ -291,7 +280,7 @@ export default function useUserChatService() {
     const getChosenMessageFilesForUser = useQuery({
         enabled: !!chosenMessageId,
         queryFn: async () => {
-            const endpoint = `/api/chats/media/show?_id=${chosenMessageId}`;
+            const endpoint = `/api/v1/user-chats/media?id=${chosenMessageId}`;
             const request = await apiRequest<Pick<UserMessage, "media">>(endpoint, { method: "GET" });
             return request.data;
         },
@@ -303,7 +292,6 @@ export default function useUserChatService() {
             const message = messageChat?.trim() ?? "";
             const newMessage = new FormData();
             newMessage.append("message", message);
-            console.log(message);
             if (otherUserId) newMessage.append("receiver_id", otherUserId);
             if (chatMedia && chatMedia.length > 0) {
                 for (let w = 0; w < chatMedia.length; w++) {
@@ -311,7 +299,7 @@ export default function useUserChatService() {
                 }
             }
 
-            const request = await apiUpload<UserMessage>("/api/chats/send", newMessage, "POST");
+            const request = await apiUpload<UserMessage>("/api/v1/user-chats", newMessage, "POST");
             return request.data;
         },
         onError: (error) => {
@@ -330,7 +318,7 @@ export default function useUserChatService() {
         if (chosenMessageIds.length !== 1) return undefined;
         
         const allMessages = getAllUserMessages.data?.pages.flat() ?? [];
-        return allMessages.find(msg => msg._id === chosenMessageIds[0]);
+        return allMessages.find((message) => message.id === chosenMessageIds[0]);
     }
 
     function inputChatMediaHandler(event: React.ChangeEvent<HTMLInputElement>) {

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { MessageChatState } from "./model";
+import type { MessageChatState } from "./user_chat_model";
 import { persist } from "zustand/middleware";
 
 export const useUserChatStore = create<MessageChatState>()(persist((set) => ({

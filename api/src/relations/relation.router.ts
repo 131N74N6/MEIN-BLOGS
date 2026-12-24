@@ -3,7 +3,7 @@ import { authMiddleware } from "../auths/auth.middleware";
 import relationController from "./relation.controller";
 import { relationSchema } from "./relation.model";
 
-const relationsRouters = new Elysia({ prefix: "/api/relations" })
+const relationsRouters = new Elysia({ prefix: "/api/v1/relations" })
 .use(authMiddleware)
 .delete("/:followed_user_id", async ({ params }) => {
     return await relationController.stopFollowingOneUser({ followed_user_id: params.followed_user_id });
@@ -23,12 +23,12 @@ const relationsRouters = new Elysia({ prefix: "/api/relations" })
     query: t.Pick(relationSchema.filtered, ["page", "limit", "username"])
 })
 .get("/followed/:user_id/total", async ({ params }) => {
-    return await relationController.getFollowedUserTotal({ user_id: params.user_id });
+    return await relationController.getFollowedUserTotal(params.user_id);
 }, {
     params: t.Pick(relationSchema.add, ["user_id"])
 })
 .get("/followers/:user_id/total", async ({ params }) => {
-    return await relationController.getFollowersTotal({ user_id: params.user_id });
+    return await relationController.getFollowersTotal(params.user_id);
 }, {
     params: t.Pick(relationSchema.add, ["user_id"])
 })
@@ -37,7 +37,7 @@ const relationsRouters = new Elysia({ prefix: "/api/relations" })
 }, {
     params: relationSchema.add
 })
-.post("/follow/:followed_user_id", async ({ params, user }) => {
+.post("/:followed_user_id", async ({ params, user }) => {
     return await relationController.startFollowedOneUser({
         followed_user_id: params.followed_user_id, user_id: user.id
     });

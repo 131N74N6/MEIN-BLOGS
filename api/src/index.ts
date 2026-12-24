@@ -10,12 +10,12 @@ import { v2 } from "cloudinary";
 import userChatRouters from "./user_chats/user_chat.router";
 import { authService } from "./auths/auth.service";
 
-const port = import.meta.env.PORT || 3000;
+const port = process.env.PORT || 3000;
 
 v2.config({
-    api_key: import.meta.env.CLOUDINARY_API_KEY,
-    api_secret: import.meta.env.CLOUDINARY_API_SECRET,
-    cloud_name: import.meta.env.CLOUDINARY_CLOUD_NAME
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME
 });
 
 const app = new Elysia()
@@ -32,7 +32,10 @@ const app = new Elysia()
 .use(userChatRouters)
 .use(userRouters)
 .get("/", () => "🦊 Hello, this is Elysia")
-.get("/api", () => "🦊 Elysia API is ready")
-.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));
+.get("/api", () => "🦊 Elysia API is ready");
+
+if (process.env.NODE_ENV !== "production") {
+    app.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));
+}
 
 export default app;

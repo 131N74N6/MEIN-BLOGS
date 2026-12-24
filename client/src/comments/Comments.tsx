@@ -1,9 +1,9 @@
 import { ArrowUp } from "lucide-react";
 import Navbar from "../styles/Navbar";
-import useCommentSevice from "./service";
+import useCommentSevice from "./useCommentSevice";
 import CommentList from "./CommentList";
-import { useCommentStore } from "./store";
-import Loading from "../styles/Loading";
+import { useCommentStore } from "./useCommentStore";
+import Circle from "../loadings/Circle";
 
 export default function Comments() {
     const comment = useCommentSevice();
@@ -23,7 +23,7 @@ export default function Comments() {
             <Navbar is_processing={isProcessing} place=""/>
             {comment.getAllCommentsInABlog.isLoading ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">
-                    <Loading/>
+                    <Circle/>
                 </section>
             ) : comment.getAllCommentsInABlog.error ? (
                 <section className="flex justify-center items-center h-full w-full md:w-3/4">

@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import { cn } from "../styles/utils";
-import type { UserMessageData } from "./model";
-import { useUserChatStore } from "./store";
-import { useUserStore } from "../users/store";
+import { cn } from "../cores/cn_core";
+import type { UserMessageData } from "./user_chat_model";
+import { useUserChatStore } from "./useUserChatStore";
+import { useUserStore } from "../users/useUserStore";
 import { File } from "lucide-react";
 
 export default function ChatData(props: UserMessageData) {

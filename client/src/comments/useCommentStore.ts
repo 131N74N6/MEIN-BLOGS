@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import type { StateCreator } from "zustand";
-import type { CommenInputState, Union } from "./model";
+import type { CommenInputState, Union } from "./comment_model";
 
 const commentInputSlice: StateCreator<CommenInputState> = (set) => ({
     text: "",

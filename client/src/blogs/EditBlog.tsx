@@ -1,9 +1,9 @@
 import Alert from "../styles/Alert";
 import Navbar from "../styles/Navbar";
 import Quill from "quill";
-import useBlogService from "./service";
+import useBlogService from "./useBlogService";
 import { useEffect, useRef } from "react";
-import { useBlogStore } from "./store";
+import { useBlogStore } from "./useBlogStore";
 import { Image, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useStyleStore } from "../styles/store";
@@ -70,7 +70,7 @@ export default function EditBlog() {
     }, [newContent]);
 
     useEffect(() => {
-        if (blog.getOneBlogContent.data && blog.getOneBlogContent.data._id === blogId) {
+        if (blog.getOneBlogContent.data && blog.getOneBlogContent.data.id === blogId) {
             setNewContent(blog.sanitizedContent(blog.getOneBlogContent.data.content));
             setNewTitle(blog.getOneBlogContent.data.title);
             setNewLanguage(blog.getOneBlogContent.data.language);
@@ -99,7 +99,7 @@ export default function EditBlog() {
     function saveChanges(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         if (isProcessing) return;
-        if (blogId) blog.changeOneBlogMt.mutate(blogId);
+        if (blogId) blog.changeOneBlogMt.mutate();
     }
 
     return (

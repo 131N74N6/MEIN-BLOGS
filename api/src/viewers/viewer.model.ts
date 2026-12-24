@@ -4,10 +4,19 @@ export const viewerSchema = {
     add: t.Object({
         blog_id: t.String({ error: "invalid blog" }),
         blog_owner_id: t.String({ error: "invalid blog owner" }),
-        created_at: t.Date({ error: "invalid date" }),
-        profile_picture: t.Union([t.String(), t.Null()]),
         user_id: t.String({ error: "invalid user" }),
-        username: t.String({ minLength: 1, error: "invalid username" }),
+        user_profile_picture: t.Union([t.String({ error: "invalid user profile picture" }), t.Null()]),
+        username: t.String({ minLength: 1, error: "invalid username" })
+    }),
+
+    data: t.Object({
+        id: t.String({ error: "invalid viewer" }),
+        blog_id: t.String({ error: "invalid blog" }),
+        blog_owner_id: t.String({ error: "invalid blog owner" }),
+        created_at: t.Date({ error: "invalid created date" }),
+        user_id: t.String({ error: "invalid user" }),
+        user_profile_picture: t.Union([t.String({ error: "invalid user profile picture" }), t.Null()]),
+        username: t.String({ minLength: 1, error: "invalid username" })
     }),
 
     filtered: t.Object({

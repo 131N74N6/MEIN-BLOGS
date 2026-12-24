@@ -3,13 +3,7 @@ import commentService from "./comment.service";
 
 class CommentController {
     async createComment(props: TComment["add"]) {
-        await commentService.createComment({
-            blog_id: props.blog_id,
-            blog_owner_id: props.blog_owner_id,
-            user_id: props.user_id,
-            text: props.text
-        });
-
+        await commentService.createComment(props);
         return { message: "new comment added", success: true }
     }
 

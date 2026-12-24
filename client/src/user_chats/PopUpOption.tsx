@@ -1,6 +1,6 @@
-import { cn } from "../styles/utils";
-import type { PopUpOptionData } from "./model";
-import { useUserChatStore } from "./store";
+import { cn } from "../cores/cn_core";
+import type { PopUpOptionData } from "./user_chat_model";
+import { useUserChatStore } from "./useUserChatStore";
 
 export default function PopUpOption(props: PopUpOptionData) {
     const resetChosenMessageIds = useUserChatStore((state) => state.resetChosenMessageIds);

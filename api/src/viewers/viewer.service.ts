@@ -1,7 +1,5 @@
 import { TViewer } from "./viewer.model";
 import viewerRepository from "./viewer.repository";
-import { ObjectId } from "mongodb";
-import { BlogApiError } from "../error/service";
 
 class ViewerService {
     async getAllBlogViewers(props: Omit<TViewer["filtered"], "blog_owner_id">) {
@@ -16,7 +14,7 @@ class ViewerService {
         return await viewerRepository.getReceivedBlogViewersTotalForCurrentUser(blog_owner_id);
     }
 
-    async seeOneBlog(props: Omit<TViewer["add"], "created_at" | "username" | "profile_picture">) {
+    async seeOneBlog(props: Pick<TViewer["add"], "blog_id"| "blog_owner_id" | "user_id">) {
         const hasSeen = await viewerRepository.hasUserSeenThisBlog({ blog_id: props.blog_id, user_id: props.user_id });
         if (hasSeen === false) await viewerRepository.seeOneBlog(props);
     }

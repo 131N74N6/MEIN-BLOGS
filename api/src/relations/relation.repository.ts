@@ -1,28 +1,26 @@
-import supabase from "../database/firebase.service";
+import { db } from "../database/firebase.service";
 import { BlogApiError } from "../error/service";
 import { TRelation } from "./relation.model";
 
 class RelationRepository {
-    private relations = () => supabase.from("relations");
-    private users = () => supabase.from("user");
+    private relations = db.collection("relations");
+    private users = db.collection("users");
 
     async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {
         const limit = props.limit;
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query = this.relations()
-        .select("created_at, user_id, profile_picture, username")
-        .eq("followed_user_id", props.user_id);
+        let query = this.relations.where("followed_user_id", "==", props.user_id.trim());
 
         if (props.username && props.username.trim() !== "") {
-            query = query.ilike("username", props.username);
+            query = query
+            .where("username_lower", ">=", props.username.trim().toLowerCase())
+            .where("username_lower", "<=", props.username.trim().toLowerCase() + "\uf8ff");
         } 
         
-        const relations = await query
-        .range(skip, skip + limit - 1);
-
-        return relations.data ?? [];
+        const relations = await query.limit(limit).offset(skip).get();
+        return relations.docs.map((relation) => this.toRelationDoc(relation));
     }
 
     async getFollowedUsers(props: Omit<TRelation["filtered"], "followed_user_id">) {
@@ -30,66 +28,74 @@ class RelationRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query = this.relations()
-        .select("created_at, user_id, profile_picture, username")
-        .eq("user_id", props.user_id);
+        let query = this.relations.where("user_id", "==", props.user_id.trim());
 
         if (props.username && props.username.trim() !== "") {
-            query = query.ilike("username", props.username);
+            query = query
+            .where("username_lower", ">=", props.username.trim().toLowerCase())
+            .where("username_lower", "<=", props.username.trim().toLowerCase() + "\uf8ff");
         } 
         
-        const relations = await query
-        .range(skip, skip + limit - 1);
-
-        return relations.data ?? [];
+        const relations = await query.limit(limit).offset(skip).get();
+        return relations.docs.map((relation) => this.toRelationDoc(relation));
     }
 
-    async getFollowersTotal(props: Pick<TRelation["add"], "user_id">) {
-        const followers = await this.relations()
-        .select("*", { count: "exact", head: true })
-        .eq("followed_user_id", props.user_id);
+    async getFollowersTotal(user_id: string) {
+        const followers = await this.relations
+        .where("followed_user_id", "==", user_id.trim())
+        .count()
+        .get();
         
-        return followers.count ?? 0;
+        return followers.data().count;
     }
 
-    async getFollowedUserTotal(props: Pick<TRelation["add"], "user_id">) {
-        const followers = await this.relations()
-        .select("*", { count: "exact", head: true })
-        .eq("user_id", props.user_id);
+    async getFollowedUserTotal(user_id: string) {
+        const followers = await this.relations
+        .where("user_id", "==", user_id.trim())
+        .count()
+        .get();
         
-        return followers.count ?? 0;
+        return followers.data().count;
     }
 
     async hasUserFollowed(props: TRelation["add"]) {
-        const followed = await this.relations()
-        .select("*", { count: "exact", head: true })
-        .eq("followed_user_id", props.followed_user_id)
-        .eq("user_id", props.user_id);
-
-        const hasFollowed = (followed.count ?? 0) > 0 ? true : false;
-        return hasFollowed;
+        const followed = await this.relations
+        .where("followed_user_id", "==", props.followed_user_id.trim())
+        .where("user_id", "==", props.user_id.trim())
+        .limit(1)
+        .get();
+        
+        return !followed.empty;
     }
 
     async startFollowedOneUser(props: TRelation["add"]) {
-        const user = await this.users()
-        .select("id, image, username")
-        .eq("id", props.user_id)
-        .single();
+        const userSnap = await this.users.doc(props.user_id.trim()).get();
+        if (!userSnap.exists) throw new BlogApiError(404, "user not found");
 
-        if (!user || !user.data) throw new BlogApiError(404, "This user has not found");
+        const user = userSnap.data();
+        if (!user) throw new BlogApiError(404, "failed to get user");
 
-        await this.relations().insert({
-            user_id: user.data.id,
-            followed_user_id: props.followed_user_id,
-            username: user.data.username,
-            profile_picture: user.data.image
+        await this.relations.add({
+            created_at: new Date().toISOString(),
+            followed_user_id: props.followed_user_id.trim(),
+            user_id: user.id.trim(),
+            user_profile_picture: user.image.trim(),
+            username: user.username.trim(),
+            username_lower: user.username.trim().toLowerCase()
         });
     }
     
     async stopFollowingOneUser(props: Pick<TRelation["add"], "followed_user_id">) {
-        await this.relations()
-        .delete()
-        .eq("followed_user_id", props.followed_user_id);
+        const relationSnap = await this.relations
+        .where("followed_user_id", "==", props.followed_user_id.trim())
+        .limit(1)
+        .get();
+        
+        if (!relationSnap.empty) await relationSnap.docs[0].ref.delete();
+    }
+
+    private toRelationDoc(snap: FirebaseFirestore.QueryDocumentSnapshot | FirebaseFirestore.DocumentSnapshot) {
+        return { id: snap.id, ...(snap.data() ?? {}) } as TRelation["data"];
     }
 }
 

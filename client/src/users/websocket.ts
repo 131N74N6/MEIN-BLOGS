@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useUserStore } from "./store";
+import { useUserStore } from "./useUserStore";
 import { useEffect, useRef } from "react";
-import { apiRequest } from "../api";
+import { apiRequest } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
 
 function buildWsUrl(backendUrl: string, token: string) {

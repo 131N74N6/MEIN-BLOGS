@@ -1,4 +1,4 @@
-import type { RelationListData } from "./model";
+import type { RelationListData } from "./relation_model";
 import RelationData from "./RelationData";
 
 export default function RelationList(relations: RelationListData) {

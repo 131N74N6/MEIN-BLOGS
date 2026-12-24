@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom"
 import { useStyleStore } from "./store";
 import { Settings, File, Home, Menu, PlusSquare, Power, User } from "lucide-react";
-import { cn } from "./utils";
-import useAuthService from "../auth/service";
+import { cn } from "../cores/cn_core";
+import useAuthService from "../auths/useAuthService";
 
 type NavbarIntrf = {
     is_processing?: boolean;

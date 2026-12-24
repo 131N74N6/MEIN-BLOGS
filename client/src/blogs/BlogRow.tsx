@@ -1,9 +1,9 @@
 import { Pencil, Square, Eye, SquareCheck } from "lucide-react";
-import type { BlogRowData } from "./model";
+import type { BlogRowData } from "./blog_model";
 import { useNavigate } from "react-router-dom";
-import { cn } from "../styles/utils";
-import { useBlogStore } from "./store";
-import { useUserStore } from "../users/store";
+import { cn } from "../cores/cn_core";
+import { useBlogStore } from "./useBlogStore";
+import { useUserStore } from "../users/useUserStore";
 
 export default function BlogRow(blog: BlogRowData) {
     const navigate = useNavigate();
@@ -12,7 +12,7 @@ export default function BlogRow(blog: BlogRowData) {
     const setOtherUserId = useUserStore((state) => state.setOtherUserId);
 
     const chosenBlogsIds = useBlogStore((state) => state.chosenBlogsIds);
-    const hasSelected = chosenBlogsIds.includes(blog.data._id);
+    const hasSelected = chosenBlogsIds.includes(blog.data.id);
 
     const selectMode = useBlogStore((state) => state.selectMode);
     const blogIdToggle = useBlogStore((state) => state.blogIdToggle);
@@ -23,28 +23,28 @@ export default function BlogRow(blog: BlogRowData) {
     const isOwner = blog.data.blog_owner_id === currentUserId;
 
     function editThisBlog() {
-        setBlogId(blog.data._id);
+        setBlogId(blog.data.id);
         setBlogOwnerId(blog.data.blog_owner_id);
-        navigate(`/users/blogs/edit/${blog.data._id}`);
+        navigate(`/users/blogs/edit/${blog.data.id}`);
     }
 
     function selectBlog() {
-        if (selectMode) blogIdToggle(blog.data._id);
+        if (selectMode) blogIdToggle(blog.data.id);
     }
 
     function seeThisBlog() {
         if (isOwner) {
-            setBlogId(blog.data._id);
+            setBlogId(blog.data.id);
             setBlogOwnerId(blog.data.blog_owner_id);
             blog.see_one_blog_mt.mutate();
         } else {
-            setBlogId(blog.data._id);
+            setBlogId(blog.data.id);
             setBlogOwnerId(blog.data.blog_owner_id);
             setOtherUserId(blog.data.blog_owner_id);
             blog.see_one_blog_mt.mutate();
         }
         
-        navigate(`/users/blogs/contains/${blog.data._id}`);
+        navigate(`/users/blogs/contains/${blog.data.id}`);
     }
     
     return (
