@@ -6,7 +6,11 @@ export const authService = betterAuth({
     database: firestoreAdapter({ firestore: db }),
     secret: import.meta.env.BETTER_AUTH_SECRET,
     baseURL: import.meta.env.BETTER_AUTH_URL,
-    trustedOrigins: ["http://localhost:3000", "http://localhost:5173"],
+    trustedOrigins: [
+        "http://localhost:3000", 
+        "http://localhost:5173",
+        "https://mein-blogs-be.vercel.app"
+    ],
 
     advanced: {
         database: {
