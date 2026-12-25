@@ -1,136 +1,49 @@
-import { EventEmitter } from "eventemitter3";
+import { useQueryClient } from "@tanstack/react-query";
+import useFirebaseAuth from "../database/useFirebaseAuth";
+import { useUserStore } from "../users/useUserStore";
+import { useEffect } from "react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { firebaseDb } from "../database/firebase_config";
 
-class UserChatWebSocket extends EventEmitter {
-    private ws: WebSocket | null = null;
-    private url: string | null = null;
+export default function UseUserChatWebSocket() {
+    const queryClient = useQueryClient();
+    const firebaseAuthState = useFirebaseAuth();
+    
+    const currentUserId = useUserStore((state) => state.currentUserId);
+    const otherUserId = useUserStore((state) => state.otherUserId);
 
-    private reconnectAttempts = 0;
-    private maxReconnectAttempts = 5;
-    private reconnectDelay = 1000;
+    useEffect(() => {
+        if (!firebaseAuthState.firebaseUser) return;
+        if (!currentUserId || !otherUserId) return;
+        if (currentUserId === otherUserId) return;
 
-    private messageQueue: any[] = [];
-    protected isConnecting = false;
-    private shouldReconnect = true;
-
-    private token: string = "";
-    private backendUrl: string = "";
-    private otherUserId: string = "";
-
-    connect (token: string, otherUserId: string, backendUrl: string) {
-        const newWsUrl = this.buildWsUrl(token, otherUserId, backendUrl);
-
-        if (this.url === newWsUrl && this.ws?.readyState === WebSocket.OPEN) return;
-
-        if (this.url !== newWsUrl) {
-            this.shouldReconnect = false; 
-            
-            if (this.ws) {
-                this.ws.close();
-                this.ws = null;
+        const unsub1 = onSnapshot(
+            query(
+                collection(firebaseDb, "user_chats"),
+                where("receiver_id", "==", otherUserId),
+                where("sender_id", "==", currentUserId)
+            ),
+            (snap) => {
+                if (snap.docChanges().length === 0) return;
+                queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
             }
-        }
+        );
 
-        this.url = newWsUrl;
-        this.token = token;
-        this.otherUserId = otherUserId;
-        this.backendUrl = backendUrl;
-        this.isConnecting = true;
-        this.shouldReconnect = true;
-        this.reconnectAttempts = 0;
-        this.messageQueue = [];
-        this.ws = new WebSocket(this.url);
-        
-        this.bindEvents();
-    }
-
-    private bindEvents() {
-        if (!this.ws) return;
-        this.ws.onopen = () => {
-            this.reconnectAttempts = 0;
-            this.isConnecting = false;
-            this.emit("connected", { type: "connected", message: "You're connected" });
-
-            this.messageQueue.forEach(msg => this.ws?.send(msg));
-            this.messageQueue = [];
-        }
-
-        this.ws.onmessage = (event) => {
-            try {
-                const payload = JSON.parse(event.data);
-                
-                if (payload.type === "error") {
-                    this.emit("error", { type: "error", message: payload.message });
-                    return;
-                }
-
-                this.emit("message", payload);
-            } catch (err) {
-                this.emit("error", { type: "error", message: "Failed to get message" });
+        const unsub2 = onSnapshot(
+            query(
+                collection(firebaseDb, "user_chats"),
+                where("receiver_id", "==", currentUserId),
+                where("sender_id", "==", otherUserId)
+            ),
+            (snap) => {
+                if (snap.docChanges().length === 0) return;
+                queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
             }
-        }
+        );
 
-        this.ws.onerror = () => {
-            this.emit("error", { type: "error", message: "Connection failed" });
-        }
-
-        this.ws.onclose = () => {
-            this.isConnecting = false;
-            this.emit('disconnected');
-
-            if (this.shouldReconnect && this.reconnectAttempts < this.maxReconnectAttempts) {
-                this.reconnectAttempts++;
-                const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
-
-                this.emit("reconnecting", { message: "Reconnecting...", attempt: this.reconnectAttempts });
-                setTimeout(() => {
-                    if (this.url) this.connectFromUrl();
-                }, delay);
-            } else if (this.shouldReconnect) {
-                this.emit("max_retries", { message: "Connection lost. Please refresh the page." });
-            }
+        return () => {
+            unsub1();
+            unsub2();
         };
-    }
-
-    private buildWsUrl(token: string, otherUserId: string, backendUrl: string) {
-        const wsProtocol = backendUrl.startsWith("https") ? "wss:" : "ws:";
-        const backendHost = backendUrl.replace(/^https?:\/\//, '');
-        const encodedToken = encodeURIComponent(token);
-        const wsUrl = `${wsProtocol}//${backendHost}/api/chats/ws/${otherUserId}?token=${encodedToken}`;
-        return wsUrl;
-    }
-
-    private connectFromUrl() {
-        if (this.url && this.token && this.otherUserId && this.backendUrl) {
-            this.isConnecting = true;
-            this.ws = new WebSocket(this.url);
-            this.bindEvents();
-        }
-    }
-
-    disconnect() {
-        this.shouldReconnect = false;
-        if (this.ws) {
-            this.ws.close();
-            this.ws = null;
-        }
-        this.url = null;
-    }
-
-    enableReconnect() {
-        this.shouldReconnect = true;
-    }
-
-    isConnected() {
-        return this.ws?.readyState === WebSocket.OPEN;
-    }
-
-    send(message: any) {
-        if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-            this.ws.send(JSON.stringify(message));
-        } else {
-            this.messageQueue.push(message);
-        }
-    }
+    }, [currentUserId, firebaseAuthState.firebaseUser, otherUserId, queryClient]);
 }
-
-export const userChatWebSocket = new UserChatWebSocket();

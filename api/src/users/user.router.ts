@@ -2,6 +2,7 @@ import Elysia, { t } from "elysia";
 import { authMiddleware } from "../auths/auth.middleware";
 import userController from "./user.controller";
 import { userSchema } from "./user.model";
+import { getAuth } from "firebase-admin/auth";
 
 const userRouters = new Elysia({ prefix: "/api/v1/users" })
 .use(authMiddleware)
@@ -19,9 +20,9 @@ const userRouters = new Elysia({ prefix: "/api/v1/users" })
 }, {
     params: t.Pick(userSchema.change_raw, ["id"])
 })
-.get("/session", async ({ cookie }) => {
-    const sessionToken = cookie['better-auth.session_token']?.value;
-    return { data: sessionToken || null, success: true, message: "Session retrieved successfully" };
+.get("/session", async ({ user }) => {
+    const sessionToken = await getAuth().createCustomToken(user.id);
+    return { data: sessionToken, success: true, message: "Session retrieved successfully" };
 })
 .put("/", async ({ body, user }) => {
     return await userController.changeUser({ id: user.id, ...body });

@@ -3,9 +3,9 @@ import { useUserStore } from "../users/useUserStore";
 import { apiRequest, apiUpload } from "../cores/api_core";
 import { useStyleStore } from "../styles/store";
 import { useUserChatStore } from "./useUserChatStore";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { FileViewerData, UserMessage } from "./user_chat_model";
-import { userChatWebSocket } from './useUserChatWebSocket';
+import userChatWebSocket from './useUserChatWebSocket';
 
 export default function useUserChatService() {
     const queryClient = useQueryClient();
@@ -31,137 +31,7 @@ export default function useUserChatService() {
 
     const chosenMessageId = useUserChatStore((state) => state.chosenMessageId);
 
-    const getSessionToken = useQuery({
-        enabled: !!currentUserId,
-        queryFn: async () => {
-            const response = await apiRequest<string>("/api/v1/users/session", { method: "GET" });
-            return response.data;
-        },
-        queryKey: [`user-session-token-${currentUserId}`],
-        retry: 3,
-        retryDelay: 1000,
-    });
-
-    useEffect(() => {
-        if (!currentUserId || !otherUserId) return;
-        if (getSessionToken.isLoading || !getSessionToken.data) return;
-
-        const token = getSessionToken.data;
-        
-        if (!token || typeof token !== 'string') {
-            setMessage("Authentication failed");
-            return;
-        }
-
-        const backendUrl = import.meta.env.VITE_BASE_API_URL;
-        
-        userChatWebSocket.enableReconnect();
-        userChatWebSocket.connect(token, otherUserId, backendUrl);
-
-        const handleConnected = (payload: any) => {
-            setMessage(payload.message);
-        };
-
-        const handleMessage = (payload: any) => {
-            if (payload.type === "error") {
-                setMessage(payload.message);
-                return;
-            }
-
-            const queryKey = [`user-chats-${otherUserId}`];
-            
-            if (payload.type === "message:created") {
-                queryClient.setQueryData(queryKey, (old: any) => {
-                    if (!old) return { pageParams: [1], pages: [[payload.data]] };
-
-                    const alreadyExists = old.pages.some((page: any[]) => {
-                        return page.some((message: any) => message._id === payload.data._id);
-                    });
-                    
-                    if (alreadyExists) return old;
-                    
-                    const newPages = [...old.pages];
-                    if (!newPages[0]) newPages[0] = [];
-                    
-                    newPages[0] = [payload.data, ...newPages[0]];
-                    return { ...old, pages: newPages }
-                });
-            } else if (payload.type === "message:updated") {
-                queryClient.setQueryData(queryKey, (old: any) => {
-                    if (!old) return old;
-                    const newPages = old.pages.map((page: any[]) => {
-                        return page.map((message) => {
-                            return message._id === payload.data._id ? payload.data : message
-                        });
-                    });
-                    return { ...old, pages: newPages };
-                });
-            } else if (payload.type === "message:deleted") {
-                queryClient.setQueryData(queryKey, (old: any) => {
-                    if (!old) return old;
-                    const newPages = old.pages.map((page: any[]) => {
-                        return page.map((message) => {
-                            if (payload.data.ids.includes(message._id)) {
-                                return {
-                                    ...message,
-                                    message: "This message has been deleted", 
-                                    media: []
-                                }
-                            }
-                            return message;
-                        });
-                    });
-                    return { ...old, pages: newPages };
-                });
-            }
-        }
-
-        const handleReconnecting = (payload: any) => {
-            setMessage(payload.message);
-        }
-
-        const handleMaxRetries = (payload: any) => {
-            setMessage(payload.message);
-            userChatWebSocket.disconnect();
-        }
-
-        const handleDisconnected = () => {
-            //
-        }
-        
-        const handleError = (payload: any) => {
-            const msg = payload.message;
-            setMessage(msg);
-
-            if (msg.includes("not allowed") || msg.includes("Invalid user")) {
-                userChatWebSocket.disconnect();
-            }
-        }
-        
-        userChatWebSocket.on("connected", handleConnected);
-        userChatWebSocket.on("message", handleMessage);
-        userChatWebSocket.on("disconnected", handleDisconnected);
-        userChatWebSocket.on("error", handleError);
-        userChatWebSocket.on("reconnecting", handleReconnecting);
-        userChatWebSocket.on("max_retries", handleMaxRetries);
-
-        return () => {
-            userChatWebSocket.off("connected", handleConnected);
-            userChatWebSocket.off("message", handleMessage);
-            userChatWebSocket.off("disconnected", handleDisconnected);
-            userChatWebSocket.off("error", handleError);
-            userChatWebSocket.off("reconnecting", handleReconnecting);
-            userChatWebSocket.off("max_retries", handleMaxRetries);
-        }
-    }, [
-        currentUserId, 
-        otherUserId, 
-        queryClient, 
-        getSessionToken.data, 
-        getSessionToken.isLoading,
-        getSessionToken.error,
-        setMessage
-    ]);
+    userChatWebSocket();
 
     const changeMessageMt = useMutation({
         mutationFn: async (id: string) => {
