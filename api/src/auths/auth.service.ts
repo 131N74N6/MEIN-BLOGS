@@ -33,7 +33,7 @@ export const authService = betterAuth({
             delete: {
                 after: async (session) => {
                     if (session && session.id) {
-                        const userSession = db.collection("session")
+                        const userSession = db.collection("sessions")
                         await userSession.doc(session.id).delete();
                     }
                 }

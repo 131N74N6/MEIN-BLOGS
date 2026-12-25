@@ -5,11 +5,11 @@ import { TUserChat } from "../user_chats/user_chat.model";
 import { TUser } from "./user.model";
 
 class UserRepository {
-    private accounts = db.collection("account");
+    private accounts = db.collection("accounts");
     private blogs = db.collection("blogs");
     private comments = db.collection("comments");
     private relations = db.collection("relations");
-    private sessions = db.collection("session");
+    private sessions = db.collection("sessions");
     private users = db.collection("users");
     private viewers = db.collection("viewers");
     private user_chats = db.collection("user_chats");

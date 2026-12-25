@@ -13,6 +13,8 @@ import { useRelationStore } from "../relations/useRelationStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
 import { apiRequest } from "../cores/api_core";
 import useUserWebSocket from "../users/useUserWebSocket";
+import type { AuthResponse } from "./auth_model";
+import useFirebaseAuthStore from "../database/useFirebaseAuthStore";
 
 export default function useAuthService() {
     const navigate = useNavigate();
@@ -29,6 +31,8 @@ export default function useAuthService() {
     
     const resetBlogInfoState = useBlogStore((state) => state.resetBlogInfoState);
     const resetBlogWindowState = useBlogStore((state) => state.resetBlogWindowState);
+
+    const resetFirebaseAuthState = useFirebaseAuthStore((state) => state.resetFirebaseAuthState);
 
     const resetCommentState = useCommentStore((state) => state.resetCommentState);
 
@@ -58,7 +62,7 @@ export default function useAuthService() {
         queryFn: async () => {
             const [sessionResponse, meResponse] = await Promise.all([
                 authClient.getSession(),
-                apiRequest<any>("/api/v1/users/me", { method: "GET" }),
+                apiRequest<AuthResponse>("/api/v1/users/me", { method: "GET" }),
             ]);
             
             if (sessionResponse.error || !meResponse.data) return null;
@@ -67,24 +71,21 @@ export default function useAuthService() {
                 created_at: meResponse.data.created_at,
                 description: meResponse.data.description,
                 email: meResponse.data.email, 
-                profile_picture: {
-                    public_id: meResponse.data.profile_picture.public_id,
-                    url: meResponse.data.profile_picture.url,
+                id: meResponse.data.id,
+                user_profile_picture: {
+                    public_id: meResponse.data.user_profile_picture.public_id,
+                    url: meResponse.data.user_profile_picture.url,
                 },
-                user_id: meResponse.data.user_id,
-                user_name: meResponse.data.user_name,
+                username: meResponse.data.username,
                 user_session: sessionResponse.data?.session ?? null
             }
         },
-        
         retry: false
     });
 
     useEffect(() => {
-        if (getCurrentUser.data && getCurrentUser.data.user_id) {
-            setCurrentUserId(getCurrentUser.data.user_id);
-        }
-    }, [getCurrentUser.data?.user_id, setCurrentUserId]);
+        if (getCurrentUser.data && getCurrentUser.data.id) setCurrentUserId(getCurrentUser.data.id);
+    }, [getCurrentUser.data?.id, setCurrentUserId]);
 
     const signInMt = useMutation({
         mutationFn: async () => {
@@ -118,13 +119,14 @@ export default function useAuthService() {
             setMessage(error.message);
         },
         onSuccess: () => {
-            queryClient.setQueryData(['current-user'], null);
+            queryClient.setQueryData(["current-user"], null);
             queryClient.removeQueries({ queryKey: [`user-session-token-${currentUserId}`] });
             queryClient.clear();
             resetSignInInput();
             resetSignUpInput();
             resetBlogInfoState();
             resetBlogWindowState();
+            resetFirebaseAuthState();
             resetRelationState();
             resetCommentState();
             resetUserProfileState();
@@ -134,7 +136,7 @@ export default function useAuthService() {
             useBlogStore.persist.clearStorage();
             useUserStore.persist.clearStorage();
             useUserChatStore.persist.clearStorage();
-            navigate("/sign-in");
+            navigate("/sign-in", { replace: true });
         }
     });
 

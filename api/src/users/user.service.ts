@@ -32,7 +32,7 @@ class UserService {
 
             const newProfileImage = await uploadToCloudinary({
                 file_buffer: fileBuffer,
-                foldername: "user_profile",
+                foldername: "blog_users",
                 mimetype: props.image.type,
                 original_name: props.image.name
             });
@@ -128,7 +128,7 @@ class UserService {
             created_at: user.createdAt,
             description: user.description,
             email: user.email, 
-            profile_picture: {
+            user_profile_picture: {
                 public_id: user.image_public_id,
                 url: user.image,
             },

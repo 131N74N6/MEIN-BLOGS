@@ -1,3 +1,15 @@
+export type AuthResponse = {
+    id: string;
+    created_at: Date;
+    description: string;
+    email: string;
+    user_profile_picture: {
+        public_id: string;
+        url: string | null | undefined;
+    };
+    username: string;
+}
+
 export type SignInInput = {
     emailForSignIn: string;
     setEmailForSignIn: (emailForSignIn: string) => void;
