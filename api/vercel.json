@@ -1,4 +1,13 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
-    "bunVersion": "1.x"
+    "bunVersion": "1.x",
+    "functions": {
+        "src/index.ts": {
+            "includeFiles": [
+                "node_modules/@better-auth/**/*",
+                "node_modules/better-auth-firestore/**/*",
+                "node_modules/firebase-admin/**/*"
+            ]
+        }
+    }
 }

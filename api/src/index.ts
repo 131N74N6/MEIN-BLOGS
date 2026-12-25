@@ -25,7 +25,8 @@ const app = new Elysia()
     origin: [
         "http://localhost:3000",
         "http://localhost:5173",
-        "https://mein-blogs-be.vercel.app"
+        "https://mein-blogs-be.vercel.app",
+        "https://mein-blogs.vercel.app"
     ]
 }))
 .all("/api/auth/*", async (ctx) => { return await authService.handler(ctx.request); })
