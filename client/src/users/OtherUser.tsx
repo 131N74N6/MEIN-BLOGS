@@ -27,24 +27,23 @@ export default function OtherUser() {
                 <section className="grid md:grid-cols-2 grid-cols-1 gap-2.5">
                     <div className="flex flex-row gap-2 rounded-md bg-amber-100 p-2">
                         {user.getCurrentUser.data && 
-                        user.getCurrentUser.data.profile_picture && 
-                        user.getCurrentUser.data.profile_picture.public_id ? (
+                        user.getCurrentUser.data.image && user.getCurrentUser.data.image !== "-" ? (
                             <div className="w-8 h-8 rounded-full bg-purple-600 text-white font-medium text-sm">
                                 <img 
                                     className="w-full h-full object-cover rounded-full" 
-                                    alt={`profile-picture-${user.getCurrentUser.data.user_id}`}
-                                    src={user.getCurrentUser.data.profile_picture.url}
+                                    alt={`profile-picture-${user.getCurrentUser.data.id}`}
+                                    src={user.getCurrentUser.data.image}
                                 />
                             </div>
                         ) : (
                             <div className="w-8 h-8 flex justify-center items-center rounded-full bg-purple-600 text-white font-medium text-sm">
-                                {user.getCurrentUser.data?.user_name[0]}
+                                {user.getCurrentUser.data?.name[0]}
                             </div>
                         )}
                         <div className="flex flex-col gap-2">
-                            {user.getCurrentUser.data && user.getCurrentUser.data.user_name ? (
+                            {user.getCurrentUser.data && user.getCurrentUser.data.name ? (
                                 <p className="font-medium text-base text-gray-700">
-                                    Username: {user.getCurrentUser.data.user_name}
+                                    Username: {user.getCurrentUser.data.name}
                                 </p>
                             ) : "-"}
                             {user.getCurrentUser.data && user.getCurrentUser.data.email ? (
@@ -52,9 +51,9 @@ export default function OtherUser() {
                                     Email: {user.getCurrentUser.data.email}
                                 </p>
                             ) : "-"}
-                            {user.getCurrentUser.data && user.getCurrentUser.data.created_at ? (
+                            {user.getCurrentUser.data && user.getCurrentUser.data.createdAt ? (
                                 <p className="font-medium text-base text-gray-700">
-                                    Joined at: {new Date(user.getCurrentUser.data.created_at).toLocaleString()}
+                                    Joined at: {new Date(user.getCurrentUser.data.createdAt).toLocaleString()}
                                 </p>
                             ) : "-"}
                             {user.getCurrentUser.data && user.getCurrentUser.data.description ? (
@@ -69,7 +68,7 @@ export default function OtherUser() {
                                     onClick={() => navigate(`/users/chats/${otherUserId}`)}
                                     type="button"
                                 >
-                                    Chat with {user.getCurrentUser.data?.user_name}
+                                    Chat with {user.getCurrentUser.data?.name}
                                 </button>
                                 {relation.hasUserFollowed.data ? (
                                     <button

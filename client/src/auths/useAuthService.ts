@@ -68,15 +68,13 @@ export default function useAuthService() {
             if (sessionResponse.error || !meResponse.data) return null;
 
             return { 
-                created_at: meResponse.data.created_at,
+                createdAt: meResponse.data.createdAt,
                 description: meResponse.data.description,
                 email: meResponse.data.email, 
                 id: meResponse.data.id,
-                user_profile_picture: {
-                    public_id: meResponse.data.user_profile_picture.public_id,
-                    url: meResponse.data.user_profile_picture.url,
-                },
-                username: meResponse.data.username,
+                image_public_id: meResponse.data.image_public_id,
+                image: meResponse.data.image,
+                name: meResponse.data.name,
                 user_session: sessionResponse.data?.session ?? null
             }
         },

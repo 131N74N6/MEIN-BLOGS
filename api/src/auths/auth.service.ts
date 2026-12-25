@@ -14,9 +14,6 @@ export const authService = betterAuth({
     ],
 
     advanced: {
-        database: {
-            generateId: false
-        },
         cookies: {
             session_token: {
                 attributes: {
@@ -66,13 +63,3 @@ export const authService = betterAuth({
         }
     }
 });
-
-export async function validateSessionFromToken(token: string) {
-    if (!token) return null;
-
-    const headers = new Headers();
-    headers.set('cookie', `better-auth.session_token=${token}`);
-        
-    const session = await authService.api.getSession({ headers });
-    return session;
-}

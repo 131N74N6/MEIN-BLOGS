@@ -1,8 +1,9 @@
 import { TBlogs } from "../blogs/blog.model";
 import firebaseHelper from "../database/firebase.helper";
 import { db } from "../database/firebase.service";
+import { BlogApiError } from "../error/service";
 import { TUserChat } from "../user_chats/user_chat.model";
-import { TUser } from "./user.model";
+import { GeneralInfo, TUser } from "./user.model";
 
 class UserRepository {
     private accounts = db.collection("accounts");
@@ -192,13 +193,23 @@ class UserRepository {
 
     async getCurrentUser(id: string) {
         const userSnaps = await this.users
-        .where("id", "==", id.trim())
-        .select("createdAt", "description", "email", "image", "image_public_id", "name")
-        .limit(1)
+        .doc(id.trim())
         .get();
         
-        const user = userSnaps.docs.map((user) => this.toUserDoc(user));
-        return user[0];
+        if (!userSnaps.exists) throw new BlogApiError(404, "user not found");
+
+        const user = userSnaps.data();
+        if (!user) throw new BlogApiError(404, "failed to get user");
+        
+        return {
+            id: user.id,
+            createdAt: user.createdAt,
+            description: user.description,
+            email: user.email, 
+            image_public_id: user.image_public_id,
+            image: user.image,
+            name: user.name
+        } as GeneralInfo;
     }
 
     async getCurrentUserForEdit(id: string) {
@@ -206,11 +217,7 @@ class UserRepository {
         .doc(id.trim())
         .get();
         
-        return this.toUserDoc(userSnaps);
-    }
-
-    toUserDoc(snap: FirebaseFirestore.DocumentSnapshot | FirebaseFirestore.QueryDocumentSnapshot) {
-        return { id: snap.id, ...(snap.data() ?? {}) } as TUser["data"];
+        return firebaseHelper.toDoc<TUser["data"]>(userSnaps);
     }
 }
 

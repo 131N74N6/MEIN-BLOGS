@@ -121,19 +121,7 @@ class UserService {
     }
 
     async getCurrentUser(id: string) {
-        const user = await userRepository.getCurrentUser(id);
-        
-        return {
-            id: user.id,
-            created_at: user.createdAt,
-            description: user.description,
-            email: user.email, 
-            user_profile_picture: {
-                public_id: user.image_public_id,
-                url: user.image,
-            },
-            username: user.name
-        };
+        return await userRepository.getCurrentUser(id);
     }
 }
 

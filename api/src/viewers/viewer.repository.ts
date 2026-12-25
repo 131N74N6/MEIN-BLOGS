@@ -63,6 +63,7 @@ class ViewerRepository {
         if (!user) throw new BlogApiError(404, "failed to get user");
 
         await this.viewers.add({
+            id: firebaseHelper.generateId(this.viewers),
             created_at: new Date().toISOString(),
             blog_id: blog.data.id, 
             blog_owner_id: props.blog_owner_id.trim(),

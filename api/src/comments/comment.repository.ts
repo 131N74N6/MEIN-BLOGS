@@ -15,6 +15,7 @@ class CommentRepository {
         if (!user) throw new BlogApiError(400, "failed to get user")
         
         await this.comments.add({
+            id: firebaseHelper.generateId(this.comments),
             blog_id: props.blog_id.trim(),
             blog_owner_id: props.blog_owner_id.trim(),
             created_at: new Date().toISOString(),

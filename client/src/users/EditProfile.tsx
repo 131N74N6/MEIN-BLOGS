@@ -26,7 +26,7 @@ export default function EditProfile() {
 
     useEffect(() => {
         if (auth.getCurrentUser && auth.getCurrentUser.data && currentUserId) {
-            setNewUserName(auth.getCurrentUser.data.user_name);
+            setNewUserName(auth.getCurrentUser.data.name);
             
             if (auth.getCurrentUser.data.description) {
                 setNewDescription(auth.getCurrentUser.data.description);
@@ -34,8 +34,8 @@ export default function EditProfile() {
                 setNewDescription("");
             }
 
-            if (auth.getCurrentUser.data.profile_picture.url) {
-                setNewProfilePctureUrl(auth.getCurrentUser.data.profile_picture.url);
+            if (auth.getCurrentUser.data.image && auth.getCurrentUser.data.image !== "-") {
+                setNewProfilePctureUrl(auth.getCurrentUser.data.image);
             } else {
                 setNewProfilePctureUrl(null);
             }

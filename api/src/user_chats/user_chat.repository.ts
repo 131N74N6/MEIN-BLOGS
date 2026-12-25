@@ -96,6 +96,7 @@ class UserChatRepository {
     
     async sendMessage(props: TUserChat["add_result"]) {
         await this.user_chats.add({
+            id: firebaseHelper.generateId(this.user_chats),
             created_at: new Date().toISOString(),
             hidden_for: [],
             media: props.media || [],

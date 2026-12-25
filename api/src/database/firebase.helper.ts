@@ -45,6 +45,11 @@ class FirebaseHelper {
         return result;
     }
 
+    generateId(collection: FirebaseFirestore.CollectionReference<FirebaseFirestore.DocumentData, FirebaseFirestore.DocumentData>) {
+        const generatedId = collection.doc();
+        return generatedId.id;
+    }
+
     toDoc<Y>(snap: FirebaseFirestore.DocumentSnapshot | FirebaseFirestore.QueryDocumentSnapshot) {
         return { id: snap.id, ...(snap.data() ?? {}) } as Y;
     }

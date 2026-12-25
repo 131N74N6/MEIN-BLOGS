@@ -20,9 +20,11 @@ export const userSchema = {
         image_resource_type: t.Optional(t.Union([t.String({ error: "failed to get file" }), t.Null(), t.Undefined()]))
     }),
 
-    data: t.Unsafe<User>({ error: "invalid data" })
+    data: t.Unsafe<User>({ error: "invalid data" }),
 }
 
 export type TUser = {
     [k in keyof typeof userSchema]: UnwrapSchema<typeof userSchema[k]>;
 }
+
+export type GeneralInfo = Pick<TUser["data"], "id" | "createdAt" | "description" | "email" | "image" | "image_public_id" | "name">;

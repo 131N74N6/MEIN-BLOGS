@@ -8,18 +8,6 @@ export type UserIdInput = {
     resetUserIdState: () => void;
 }
 
-export type OtherUserData = {
-    created_at: Date;
-    description: string;
-    email: string;
-    profile_picture: {
-        public_id: string;
-        url: string;
-    } | null;
-    user_id: string;
-    user_name: string;
-}
-
 export type ProfilePictureHeaderIntrf = {
     username: string;
     profile_picture: {

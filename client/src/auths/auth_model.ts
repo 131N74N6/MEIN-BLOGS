@@ -1,13 +1,11 @@
 export type AuthResponse = {
+    name: string;
     id: string;
-    created_at: Date;
-    description: string;
+    createdAt: Date;
     email: string;
-    user_profile_picture: {
-        public_id: string;
-        url: string | null | undefined;
-    };
-    username: string;
+    image?: string | null | undefined;
+    description: string;
+    image_public_id: string;
 }
 
 export type SignInInput = {

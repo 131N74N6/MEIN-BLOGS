@@ -77,6 +77,7 @@ class RelationRepository {
         if (!user) throw new BlogApiError(404, "failed to get user");
 
         await this.relations.add({
+            id: firebaseHelper.generateId(this.relations),
             created_at: new Date().toISOString(),
             followed_user_id: props.followed_user_id.trim(),
             user_id: user.id.trim(),

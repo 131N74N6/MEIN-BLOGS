@@ -6,9 +6,9 @@ import { useCommentStore } from "../comments/useCommentStore";
 import { useUserStore } from "./useUserStore";
 import { useStyleStore } from "../styles/store";
 import { apiRequest, apiUpload } from "../cores/api_core";
-import type { OtherUserData } from "./user_model";
 import { useRelationStore } from "../relations/useRelationStore";
 import { useUserChatStore } from "../user_chats/useUserChatStore";
+import type { AuthResponse } from "../auths/auth_model";
 
 export default function useUserService() {
     const navigate = useNavigate();
@@ -131,7 +131,7 @@ export default function useUserService() {
         enabled: !!otherUserId && otherUserId !== currentUserId,
         queryFn: async () => {
             const endpoint = `/api/v1/users/other/${otherUserId}`;
-            const request = await apiRequest<OtherUserData>(endpoint, { method: "GET" });
+            const request = await apiRequest<AuthResponse>(endpoint, { method: "GET" });
             return request.data;
         },
         queryKey: [`other-user-${otherUserId}`]

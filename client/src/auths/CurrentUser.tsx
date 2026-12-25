@@ -24,24 +24,24 @@ export default function CurrentUser() {
                 <section className="grid md:grid-cols-2 grid-cols-1 gap-2.5">
                     <div className="flex bg-blue-100 flex-row gap-2 rounded-md bg-bg-blue-100 p-2">
                         {auth.getCurrentUser.data && 
-                        auth.getCurrentUser.data.profile_picture.public_id &&
-                        auth.getCurrentUser.data.profile_picture.url ? (
+                        auth.getCurrentUser.data.image_public_id !== "-" &&
+                        auth.getCurrentUser.data.image && auth.getCurrentUser.data.image !== "-" ? (
                             <div className="w-8 h-8 rounded-full bg-purple-600 text-white font-medium text-sm">
                                 <img 
                                     className="w-full h-full object-cover rounded-full" 
-                                    alt={`profile-picture-${auth.getCurrentUser.data.user_id}`}
-                                    src={auth.getCurrentUser.data.profile_picture.url}
+                                    alt={`profile-picture-${auth.getCurrentUser.data.id}`}
+                                    src={auth.getCurrentUser.data.image}
                                 />
                             </div>
                         ) : (
                             <div className="w-8 h-8 flex justify-center items-center rounded-full bg-purple-600 text-white font-medium text-sm">
-                                {auth.getCurrentUser.data?.user_name[0]}
+                                {auth.getCurrentUser.data?.name[0]}
                             </div>
                         )}
                         <div className="flex flex-col gap-2">
-                            {auth.getCurrentUser.data && auth.getCurrentUser.data.user_name ? (
+                            {auth.getCurrentUser.data && auth.getCurrentUser.data.name ? (
                                 <p className="font-medium text-base text-gray-700">
-                                    Username: {auth.getCurrentUser.data.user_name}
+                                    Username: {auth.getCurrentUser.data.name}
                                 </p>
                             ) : "-"}
                             {auth.getCurrentUser.data && auth.getCurrentUser.data.email ? (
@@ -49,9 +49,9 @@ export default function CurrentUser() {
                                     Email: {auth.getCurrentUser.data.email}
                                 </p>
                             ) : "-"}
-                            {auth.getCurrentUser.data && auth.getCurrentUser.data.created_at ? (
+                            {auth.getCurrentUser.data && auth.getCurrentUser.data.createdAt ? (
                                 <p className="font-medium text-base text-gray-700">
-                                    Joined at: {new Date(auth.getCurrentUser.data.created_at).toLocaleString()}
+                                    Joined at: {auth.getCurrentUser.data.createdAt.toISOString()}
                                 </p>
                             ) : "-"}
                             {auth.getCurrentUser.data && auth.getCurrentUser.data.description ? (

@@ -35,6 +35,7 @@ class BlogRepository {
         if (!user) throw new BlogApiError(404, "failed to get user");
 
         await this.blogs.add({
+            id: firebaseHelper.generateId(this.blogs),
             blog_owner_id: user.id.trim(),
             blog_owner_name: user.username.trim(),
             blog_owner_profile_picture: user.image.trim(),
