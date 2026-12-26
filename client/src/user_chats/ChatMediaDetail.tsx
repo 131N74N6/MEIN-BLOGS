@@ -38,26 +38,26 @@ export default function ChatMediaDetail() {
                     <button 
                         className="flex-row flex items-center gap-2.5 cursor-pointer disabled:cursor-not-allowed"
                         disabled={isProcessing}
-                        onClick={() => navigate(`/users/${user.getCurrentUser.data?.user_id}`)}
+                        onClick={() => navigate(`/users/${user.getCurrentUser.data?.id}`)}
                         type="button"
                     >
                         {user.getCurrentUser.data && 
-                        user.getCurrentUser.data.profile_picture && 
-                        user.getCurrentUser.data.profile_picture.public_id ? (
+                        user.getCurrentUser.data.image && user.getCurrentUser.data.image !== "-" && 
+                        user.getCurrentUser.data.image_public_id !== "-" ? (
                             <div className="w-8 h-8 rounded-full">
                                 <img
                                     className="w-full h-full object-cover rounded-full"
-                                    alt={`${user.getCurrentUser.data.user_name}-picture`}
-                                    src={user.getCurrentUser.data?.profile_picture.url}
+                                    alt={`${user.getCurrentUser.data.name}-picture`}
+                                    src={user.getCurrentUser.data.image}
                                 />
                             </div>
                         ) : (
                             <div className="bg-amber-400 flex justify-center items-center w-8 h-8 rounded-full">
-                                <p className="text-olive-800 font-medium">{user.getCurrentUser.data?.user_name[0]}</p>
+                                <p className="text-olive-800 font-medium">{user.getCurrentUser.data?.name[0]}</p>
                             </div>
                         )}
                         <h3 className="text-white text-base text-left font-medium">
-                            {user.getCurrentUser.data?.user_name}
+                            {user.getCurrentUser.data?.name}
                         </h3>
                     </button>
                     <section className="flex gap-2">

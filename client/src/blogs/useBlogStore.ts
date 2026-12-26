@@ -8,7 +8,7 @@ type Union = BlogInfoState & BlogWindowState & EditBlogState & EditBlogState;
 const blogInfoSlice: StateCreator<BlogInfoState> = (set) => ({
     blogIdToggle: (blogIdParam: string) => set((state) => ({
         chosenBlogsIds: state.chosenBlogsIds.includes(blogIdParam) ?
-        state.chosenBlogsIds.filter(blogId => blogId !== blogIdParam) : 
+        state.chosenBlogsIds.filter((blogId) => blogId !== blogIdParam) : 
         [...state.chosenBlogsIds, blogIdParam]
     })),
 

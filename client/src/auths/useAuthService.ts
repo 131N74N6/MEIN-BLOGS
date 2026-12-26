@@ -65,7 +65,7 @@ export default function useAuthService() {
                 apiRequest<AuthResponse>("/api/v1/users/me", { method: "GET" }),
             ]);
             
-            if (sessionResponse.error || !meResponse.data) return null;
+            if (sessionResponse.error || !meResponse.data || !meResponse.data.id) return null;
 
             return { 
                 createdAt: meResponse.data.createdAt,

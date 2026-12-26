@@ -26,7 +26,7 @@ export default function SignUp() {
     const setUsernameForSignUp = useAuthStore((state) => state.setUsernameForSignUp);
 
     useEffect(() => {
-        if (auth.getCurrentUser.data && !auth.getCurrentUser.isLoading) {
+        if (auth.getCurrentUser.data && auth.getCurrentUser.data.id && !auth.getCurrentUser.isLoading) {
             navigate("/home", { replace: true });
         }
     }, [auth.getCurrentUser.data, auth.getCurrentUser.isLoading, navigate]);

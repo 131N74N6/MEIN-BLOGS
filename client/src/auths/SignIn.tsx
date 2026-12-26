@@ -22,7 +22,7 @@ export default function SignIn() {
     const setMessage = useStyleStore((state) => state.setMessage);
 
     useEffect(() => {
-        if (auth.getCurrentUser.data && !auth.getCurrentUser.isLoading) {
+        if (auth.getCurrentUser.data && auth.getCurrentUser.data.id && !auth.getCurrentUser.isLoading) {
             navigate("/home", { replace: true });
         }
     }, [auth.getCurrentUser.data, auth.getCurrentUser.isLoading, navigate]);
