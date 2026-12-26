@@ -202,8 +202,8 @@ class UserRepository {
         if (!user) throw new BlogApiError(404, "failed to get user");
         
         return {
-            id: user.id,
-            createdAt: user.createdAt,
+            id: userSnaps.id,
+            createdAt: new Date(user.createdAt),
             description: user.description,
             email: user.email, 
             image_public_id: user.image_public_id,

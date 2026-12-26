@@ -3,11 +3,8 @@
     "bunVersion": "1.x",
     "functions": {
         "src/index.ts": {
-            "includeFiles": [
-                "node_modules/@better-auth/**/*",
-                "node_modules/better-auth-firestore/**/*",
-                "node_modules/firebase-admin/**/*"
-            ]
+            "maxDuration": 30,
+            "includeFiles": "node_modules/**/*"
         }
     }
 }
