@@ -203,11 +203,11 @@ class UserRepository {
         
         return {
             id: userSnaps.id,
-            createdAt: new Date(user.createdAt),
+            createdAt: user.createdAt,
             description: user.description,
             email: user.email, 
-            image_public_id: user.image_public_id,
             image: user.image,
+            image_public_id: user.image_public_id,
             name: user.name
         } as GeneralInfo;
     }
@@ -216,8 +216,26 @@ class UserRepository {
         const userSnaps = await this.users
         .doc(id.trim())
         .get();
+
+        if (!userSnaps.exists) throw new BlogApiError(404, "user not found");
+
+        const user = userSnaps.data();
+        if (!user) throw new BlogApiError(404, "failed to get user");
         
-        return firebaseHelper.toDoc<TUser["data"]>(userSnaps);
+        // return firebaseHelper.toDoc<TUser["data"]>(userSnaps);
+
+        return {
+            id: userSnaps.id,
+            createdAt: user.createdAt,
+            description: user.description,
+            email: user.email, 
+            image: user.image,
+            image_filename: user.image_filename,
+            image_filetype: user.image_filetype,
+            image_public_id: user.image_public_id,
+            image_resource_type: user.image_resource_type,
+            name: user.name
+        }
     }
 }
 

@@ -51,7 +51,7 @@ export default function CurrentUser() {
                             ) : "-"}
                             {auth.getCurrentUser.data && auth.getCurrentUser.data.createdAt ? (
                                 <p className="font-medium text-base text-gray-700">
-                                    Joined at: {auth.getCurrentUser.data.createdAt.toISOString()}
+                                    Joined at: {new Date(auth.getCurrentUser.data.createdAt).toLocaleString()}
                                 </p>
                             ) : "-"}
                             {auth.getCurrentUser.data && auth.getCurrentUser.data.description ? (
