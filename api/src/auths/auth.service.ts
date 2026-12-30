@@ -8,9 +8,7 @@ export const authService = betterAuth({
     baseURL: process.env.BETTER_AUTH_URL!,
     trustedOrigins: [
         "http://localhost:3000", 
-        "http://localhost:5173",
-        "https://mein-blogs-be.vercel.app",
-        "https://mein-blogs.vercel.app"
+        "http://localhost:5173"
     ],
 
     advanced: {
