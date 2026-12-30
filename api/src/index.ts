@@ -28,16 +28,16 @@ const app = new Elysia({ adapter: node() })
         "http://localhost:5173"
     ]
 }))
-.all("/api/auth/*", async (ctx) => { return await authService.handler(ctx.request); })
+.mount(authService.handler)
 .use(blogRouters)
 .use(commentRouters)
 .use(relationsRouters)
 .use(viewerRouters)
 .use(userChatRouters)
 .use(userRouters)
-.get("/", () => "🦊 Hello, this is Elysia")
-.get("/api", () => "🦊 Elysia API is ready")
-.get("/api/v1", () => "🦊 Elysia API version: 1");
+.get("/", () => "Hello, this is Elysia")
+.get("/api", () => "Elysia API is ready")
+.get("/api/v1", () => "Elysia API version: 1");
 
 if (process.env.NODE_ENV !== "production") {
     app.listen(port, () => console.log(`🦊 Elysia is running at http://localhost:${port}`));

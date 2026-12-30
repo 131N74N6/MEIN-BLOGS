@@ -33,10 +33,12 @@ export default function SignIn() {
             return () => clearTimeout(timer);
         }
     }, [message, setMessage]);
+    
+    function passwordToggle() {
+        setShowPasswordForSignIn(!showPasswordForSignIn);
+    }
 
-    const passwordToggle = () => setShowPasswordForSignIn(!showPasswordForSignIn);
-
-    const signIn = (event: React.SubmitEvent<HTMLFormElement>) => {
+    function signIn(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         auth.signInMt.mutate();
     }

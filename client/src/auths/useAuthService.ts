@@ -62,11 +62,11 @@ export default function useAuthService() {
     const getCurrentUser = useQuery({
         queryKey: ["current-user"],
         queryFn: async () => {
-            const [sessionResponse, meResponse] = await Promise.all([
-                authClient.getSession(),
-                apiRequest<AuthResponse>("/api/v1/users/me", { method: "GET" }),
-            ]);
+            const sessionResponse = await authClient.getSession();
+            const session = sessionResponse.data;
+            if (!session?.user?.id) return null;
             
+            const meResponse = await apiRequest<AuthResponse>("/api/v1/users/me", { method: "GET" });
             if (sessionResponse.error || !meResponse.data || !meResponse.data.id) return null;
 
             return { 

@@ -38,12 +38,14 @@ export default function SignUp() {
         }
     }, [message, setMessage]);
 
-    const signUp = (event: React.SubmitEvent<HTMLFormElement>) => {
+    function signUp(event: React.SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
         auth.signUpMt.mutate();
     }
     
-    const passwordToggle = () => setShowPasswordForSignUp(!showPasswordForSignUp);
+    function passwordToggle() {
+        setShowPasswordForSignUp(!showPasswordForSignUp);
+    }
     
     return (
         <section className="flex justify-center items-center h-dvh bg-background p-2.5 bg-orange-200">
