@@ -1,0 +1,236 @@
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useUserStore } from "../users/useUserStore";
+import { apiRequest, apiUpload } from "../cores/api_core";
+import { useUserChatStore } from "./useUserChatStore";
+import { useRef } from "react";
+import type { FileViewerData, UserMessage } from "./user_chat_model";
+import userChatWebSocket from './useUserChatWebSocket';
+import { usePopUpStore } from "../popup/usePopUpStore";
+
+export default function useUserChatService() {
+    const queryClient = useQueryClient();
+    const chatMediaRef = useRef<HTMLInputElement | null>(null);
+
+    const setMessage = usePopUpStore((state) => state.setMessage);
+
+    const currentUserId = useUserStore((state) => state.currentUserId);
+    const otherUserId = useUserStore((state) => state.otherUserId);
+    
+    const setChosenMessage = useUserChatStore((state) => state.setChosenMessage);
+    const setOpenPopUpOption = useUserChatStore((state) => state.setOpenPopUpOption);
+
+    const chosenMessageIds = useUserChatStore((state) => state.chosenMessageIds);
+    const resetChosenMessageIds = useUserChatStore((state) => state.resetChosenMessageIds);
+    const setSelectMode = useUserChatStore((state) => state.setSelectMode);
+
+    const chatMedia = useUserChatStore((state) => state.media);
+    const setChatMedia = useUserChatStore((state) => state.setMedia);
+
+    const messageChat = useUserChatStore((state) => state.messageChat);
+    const setMessageChat = useUserChatStore((state) => state.setMessageChat);
+
+    const chosenMessageId = useUserChatStore((state) => state.chosenMessageId);
+
+    userChatWebSocket();
+
+    const changeMessageMt = useMutation({
+        mutationFn: async (id: string) => {
+            const endpoint = "/api/v1/user-chats";
+            const message = messageChat?.trim() ?? "";
+            const data = JSON.stringify({ id: id, message: message, receiver_id: otherUserId });
+            await apiRequest(endpoint, { body: data, method: "PUT" });
+        },
+        onError: (error) => {
+            setMessage(error.message || "Failed to edit message");
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            setMessageChat("");
+            setSelectMode(false);
+            setChosenMessage(null);
+            resetChosenMessageIds();
+            setOpenPopUpOption(false);
+            resetChosenMessageIds();
+        }
+    });
+
+    const clearAllMessagesMt = useMutation({
+        mutationFn: async () => {
+            const endpoint = `/api/v1/user-chats/clear-all/${otherUserId}`;
+            await apiRequest(endpoint, { method: "DELETE" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            setMessageChat("");
+            setChosenMessage(null);
+            resetChosenMessageIds();
+            setOpenPopUpOption(false);
+            resetChosenMessageIds();
+        }
+    });
+
+    const clearChosenMessagesMt = useMutation({
+        mutationFn: async () => {
+            const endpoint = "/api/v1/user-chats/clear-chosen";
+            const data = JSON.stringify({ receiver_id: otherUserId, message_ids: chosenMessageIds });
+            await apiRequest(endpoint, { body: data, method: "DELETE"  });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            setMessageChat("");
+            setSelectMode(false);
+            setChosenMessage(null);
+            resetChosenMessageIds();
+            setOpenPopUpOption(false);
+            resetChosenMessageIds();
+        }
+    });
+
+    const deleteAllMessagesMt = useMutation({
+        mutationFn: async () => {
+            const endpoint = `/api/v1/user-chats/rm-all/${otherUserId}`;
+            await apiRequest(endpoint, { method: "DELETE" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            queryClient.invalidateQueries({ queryKey: [`user-chats-media-${otherUserId}`] });
+            setMessageChat("");
+            setChosenMessage(null);
+            resetChosenMessageIds();
+            setOpenPopUpOption(false);
+            resetChosenMessageIds();
+        }
+    });
+
+    const deleteChosenMessagesMt = useMutation({
+        mutationFn: async () => {
+            const endpoint = "/api/v1/user-chats/rm-chosen";
+            const deletedMessages = JSON.stringify({ receiver_id: otherUserId, message_ids: chosenMessageIds });
+            await apiRequest(endpoint, { body: deletedMessages, method: "DELETE" });
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            queryClient.invalidateQueries({ queryKey: [`user-chats-media-${otherUserId}`] });
+            setMessageChat("");
+            setSelectMode(false);
+            setChosenMessage(null);
+            resetChosenMessageIds();
+            setOpenPopUpOption(false);
+            resetChosenMessageIds();
+        }
+    });
+
+    const getAllUserMessages = useInfiniteQuery({
+        enabled: !!currentUserId && !!otherUserId && currentUserId !== otherUserId,
+        getNextPageParam: (lastPage, allPages) => {
+            if (lastPage.length < 52) return undefined;
+            return allPages.length + 1;
+        },
+        initialPageParam: 1,
+        queryFn: async ({ pageParam = 1}: { pageParam?: number }) => {
+            const endpoint = `/api/v1/user-chats?receiver_id=${otherUserId}&page=${pageParam}&limit=${52}`;
+            const request = await apiRequest<UserMessage[]>(endpoint, { method: "GET" });
+            return request.data ?? [];
+        },
+        queryKey: [`user-chats-${otherUserId}`]
+    });
+
+    const getChosenMessageFilesForUser = useQuery({
+        enabled: !!chosenMessageId,
+        queryFn: async () => {
+            const endpoint = `/api/v1/user-chats/media?id=${chosenMessageId}`;
+            const request = await apiRequest<Pick<UserMessage, "media">>(endpoint, { method: "GET" });
+            return request.data;
+        },
+        queryKey: [`user-chats-media-${chosenMessageId}`]
+    });
+
+    const sendMessagesMt = useMutation({
+        mutationFn: async () => {
+            const message = messageChat?.trim() ?? "";
+            const newMessage = new FormData();
+            newMessage.append("message", message);
+            if (otherUserId) newMessage.append("receiver_id", otherUserId);
+            if (chatMedia && chatMedia.length > 0) {
+                for (let w = 0; w < chatMedia.length; w++) {
+                    newMessage.append("media", chatMedia[w].file);
+                }
+            }
+
+            const request = await apiUpload<UserMessage>("/api/v1/user-chats", newMessage, "POST");
+            return request.data;
+        },
+        onError: (error) => {
+            setMessage(error.message);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            setMessageChat("");
+            resetChosenMessageIds();
+            setChosenMessage(null);
+            setChatMedia([]);
+        }
+    });
+
+    function getMessage(): UserMessage | undefined {
+        if (chosenMessageIds.length !== 1) return undefined;
+        
+        const allMessages = getAllUserMessages.data?.pages.flat() ?? [];
+        return allMessages.find((message) => message.id === chosenMessageIds[0]);
+    }
+
+    function inputChatMediaHandler(event: React.ChangeEvent<HTMLInputElement>) {
+        const files = event.target.files;
+        const selected: FileViewerData[] = [];
+
+        if (!files || files.length === 0) return;
+
+        for (let b = 0; b < files.length; b++) {
+            selected.push({ 
+                file: files[b], 
+                filename: files[b].name, 
+                filetype: files[b].type, 
+                url: URL.createObjectURL(files[b]) 
+            });
+        }
+
+        setChatMedia((prev) => [...prev, ...selected]);
+        if (chatMediaRef.current) chatMediaRef.current.value = "";
+    }
+
+    const isProcessing = [
+        deleteAllMessagesMt, 
+        deleteChosenMessagesMt, 
+        clearAllMessagesMt, 
+        clearChosenMessagesMt, 
+        changeMessageMt, 
+        sendMessagesMt
+    ].some(m => m.isPending);
+
+    return {
+        changeMessageMt,
+        chatMediaRef,
+        clearAllMessagesMt,
+        clearChosenMessagesMt,
+        deleteAllMessagesMt,
+        deleteChosenMessagesMt,
+        getAllUserMessages,
+        getChosenMessageFilesForUser,
+        inputChatMediaHandler,
+        isProcessing,
+        getMessage,
+        sendMessagesMt
+    }
+}

@@ -1,0 +1,101 @@
+import firebaseHelper from "../database/firebase.helper";
+import { BlogApiError } from "../cores/error.core";
+import { TRelation } from "./relation.model";
+import collectionCore from "../cores/collection.core";
+
+class RelationRepository {
+    async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {
+        const limit = props.limit;
+        const page = props.page;
+        const skip = (page - 1) * limit;
+
+        let query = collectionCore.relations.where("followed_user_id", "==", props.user_id.trim());
+
+        if (props.username && props.username.trim() !== "") {
+            query = query
+            .where("username_lower", ">=", props.username.trim().toLowerCase())
+            .where("username_lower", "<=", props.username.trim().toLowerCase() + "\uf8ff");
+        } 
+        
+        const relations = await query.limit(limit).offset(skip).get();
+        return relations.docs.map((relation) => firebaseHelper.toDoc<TRelation["data"]>(relation));
+    }
+
+    async getFollowedUsers(props: Omit<TRelation["filtered"], "followed_user_id">) {
+        const limit = props.limit;
+        const page = props.page;
+        const skip = (page - 1) * limit;
+
+        let query = collectionCore.relations.where("user_id", "==", props.user_id.trim());
+
+        if (props.username && props.username.trim() !== "") {
+            query = query
+            .where("username_lower", ">=", props.username.trim().toLowerCase())
+            .where("username_lower", "<=", props.username.trim().toLowerCase() + "\uf8ff");
+        } 
+        
+        const relations = await query.limit(limit).offset(skip).get();
+        return relations.docs.map((relation) => firebaseHelper.toDoc<TRelation["data"]>(relation));
+    }
+
+    async getFollowersTotal(user_id: string) {
+        const followers = await collectionCore.relations
+        .where("followed_user_id", "==", user_id.trim())
+        .count()
+        .get();
+        
+        return followers.data().count;
+    }
+
+    async getFollowedUserTotal(user_id: string) {
+        const followers = await collectionCore.relations
+        .where("user_id", "==", user_id.trim())
+        .count()
+        .get();
+        
+        return followers.data().count;
+    }
+
+    async hasUserFollowed(props: TRelation["add"]) {
+        const followed = await collectionCore.relations
+        .where("followed_user_id", "==", props.followed_user_id.trim())
+        .where("user_id", "==", props.user_id.trim())
+        .limit(1)
+        .get();
+        
+        return !followed.empty;
+    }
+
+    async startFollowedOneUser(props: TRelation["add"]) {
+        const userSnap = await collectionCore.users.doc(props.user_id.trim()).get();
+        if (!userSnap.exists) throw new BlogApiError(404, "user not found");
+
+        const user = userSnap.data();
+        if (!user) throw new BlogApiError(404, "failed to get user");
+
+        const relationRef = collectionCore.relations.doc();
+
+        await relationRef.set({
+            id: relationRef.id,
+            created_at: new Date().toISOString(),
+            followed_user_id: props.followed_user_id.trim(),
+            user_id: user.id.trim(),
+            user_profile_picture: user.image.trim(),
+            username: user.name.trim(),
+            username_lower: user.name.trim().toLowerCase()
+        });
+    }
+    
+    async stopFollowingOneUser(props: Pick<TRelation["add"], "followed_user_id">) {
+        const relationSnap = await collectionCore.relations
+        .where("followed_user_id", "==", props.followed_user_id.trim())
+        .limit(1)
+        .get();
+        
+        if (!relationSnap.empty) await relationSnap.docs[0].ref.delete();
+    }
+}
+
+const relationRepository = new RelationRepository();
+
+export default relationRepository;

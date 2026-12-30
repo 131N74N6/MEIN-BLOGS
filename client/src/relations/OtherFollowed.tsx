@@ -1,0 +1,36 @@
+import Circle from "../loadings/Circle";
+import Aside from "../navbar/Aside";
+import RelationList from "./RelationList";
+import useRelationService from "./useRelationService";
+
+export default function OtherFollowed() {
+    const relation = useRelationService();
+    const isProcessing = relation.isProcessing;
+
+    return (
+        <section className="h-dvh flex md:flex-row flex-col relative z-10">
+            <Aside is_processing={isProcessing} place=""/>
+            {relation.getAllOtherFollowed.isLoading ? (
+                <section className="flex justify-center items-center h-full w-full md:w-3/4">
+                    <Circle/>
+                </section>
+            ) : relation.getAllOtherFollowed.error ? (
+                <section className="flex justify-center items-center h-full w-full md:w-3/4">
+                    <h3 className="text-center font-medium text-lg text-gray-600">
+                        {relation.getAllOtherFollowed.error.message}
+                    </h3>
+                </section>
+            ) : (
+                <main className="flex flex-col h-full overflow-y-auto w-full md:w-3/4">
+                    <RelationList 
+                        data={relation.getAllOtherFollowed.data?.pages.flat() ?? []}
+                        fetchNextPage={relation.getAllOtherFollowed.fetchNextPage}
+                        hasNextPage={relation.getAllOtherFollowed.hasNextPage}
+                        isFetchingNextPage={relation.getAllOtherFollowed.isFetchingNextPage}
+                        isProcessing={isProcessing}
+                    />
+                </main>
+            )}
+        </section>
+    );
+}
