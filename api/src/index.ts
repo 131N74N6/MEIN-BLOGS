@@ -25,7 +25,8 @@ const app = new Elysia({ adapter: node() })
     credentials: true,
     origin: [
         "http://localhost:3000",
-        "http://localhost:5173"
+        "http://localhost:5173",
+        "https://mein-blogs-be-xi.vercel.app"
     ]
 }))
 .mount(authService.handler)
