@@ -1,8 +1,8 @@
-import firebaseHelper from "../database/firebase.helper";
+import firebaseHelper from "../database/firebase.helper.js";
 import { FieldValue } from "firebase-admin/firestore";
-import { BlogApiError } from "../cores/error.core";
-import { TUserChat } from "./user_chat.model";
-import collectionCore from "../cores/collection.core";
+import { BlogApiError } from "../cores/error.core.js";
+import { TUserChat } from "./user_chat.model.js";
+import collectionCore from "../cores/collection.core.js";
 
 class UserChatRepository {
     async changeMessage(props: TUserChat["change_result"]) {

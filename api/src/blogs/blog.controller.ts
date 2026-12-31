@@ -1,5 +1,5 @@
-import { TBlogs } from "./blog.model";
-import blogService from "./blog.service";
+import { TBlogs } from "./blog.model.js";
+import blogService from "./blog.service.js";
 
 class BlogController {
     async changeOneBlog(props: TBlogs["change_raw"]) {

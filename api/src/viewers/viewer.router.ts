@@ -1,7 +1,7 @@
-import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auths/auth.middleware";
-import viewerController from "./viewer.controller";
-import { viewerSchema } from "./viewer.model";
+import { Elysia, t } from "elysia";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import viewerController from "./viewer.controller.js";
+import { viewerSchema } from "./viewer.model.js";
 
 const viewerRouters = new Elysia({ prefix: "/api/v1/viewers"})
 .use(authMiddleware)

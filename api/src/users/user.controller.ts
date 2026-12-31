@@ -1,5 +1,5 @@
-import { TUser } from "./user.model";
-import userService from "./user.service";
+import { TUser } from "./user.model.js";
+import userService from "./user.service.js";
 
 class UserController {
     async changeUser(props: TUser["change_raw"]) {

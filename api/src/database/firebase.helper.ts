@@ -1,5 +1,5 @@
-import { FBulkDelete, FBulkUpdates } from "./firebase.model";
-import { db } from "./firebase.service";
+import { FBulkDelete, FBulkUpdates } from "./firebase.model.js";
+import { db } from "./firebase.service.js";
 
 class FirebaseHelper {
     async bulkDelete(props: FBulkDelete) {

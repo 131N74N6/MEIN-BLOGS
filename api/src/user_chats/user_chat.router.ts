@@ -1,7 +1,7 @@
-import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auths/auth.middleware";
-import userChatController from "./user_chat.controller";
-import { userChatSchema } from "./user_chat.model";
+import { Elysia, t } from "elysia";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import userChatController from "./user_chat.controller.js";
+import { userChatSchema } from "./user_chat.model.js";
 
 const userChatRouters = new Elysia({ prefix: "/api/v1/user-chats" })
 .use(authMiddleware)

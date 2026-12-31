@@ -1,9 +1,9 @@
-import { TBlogs } from "../blogs/blog.model";
-import firebaseHelper from "../database/firebase.helper";
-import { BlogApiError } from "../cores/error.core";
-import { TUserChat } from "../user_chats/user_chat.model";
-import { GeneralInfo, TEditInfo, TUser } from "./user.model";
-import collectionCore from "../cores/collection.core";
+import { TBlogs } from "../blogs/blog.model.js";
+import firebaseHelper from "../database/firebase.helper.js";
+import { BlogApiError } from "../cores/error.core.js";
+import { TUserChat } from "../user_chats/user_chat.model.js";
+import { GeneralInfo, TEditInfo, TUser } from "./user.model.js";
+import collectionCore from "../cores/collection.core.js";
 
 class UserRepository {
     async changeUser(props: TUser["change_result"]) {

@@ -1,7 +1,7 @@
-import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auths/auth.middleware";
-import relationController from "./relation.controller";
-import { relationSchema } from "./relation.model";
+import { Elysia, t } from "elysia";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import relationController from "./relation.controller.js";
+import { relationSchema } from "./relation.model.js";
 
 const relationsRouters = new Elysia({ prefix: "/api/v1/relations" })
 .use(authMiddleware)

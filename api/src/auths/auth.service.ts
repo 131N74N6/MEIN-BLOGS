@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { firestoreAdapter } from 'better-auth-firestore';
-import { db } from "../database/firebase.service";
+import { db } from "../database/firebase.service.js";
 
 export const authService = betterAuth({
     database: firestoreAdapter({ firestore: db }),

@@ -1,7 +1,7 @@
-import { ExecuteDelete, ExecuteMediaDelete, TUserChat } from "./user_chat.model";
-import userChatRepository from "./user_chat.repository";
-import { BlogApiError } from "../cores/error.core";
-import { uploadToCloudinary } from "../cloudinary/cloudinary.service";
+import { ExecuteDelete, ExecuteMediaDelete, TUserChat } from "./user_chat.model.js";
+import userChatRepository from "./user_chat.repository.js";
+import { BlogApiError } from "../cores/error.core.js";
+import { uploadToCloudinary } from "../cloudinary/cloudinary.service.js";
 import { v2 } from "cloudinary";
 
 class UserChatService {

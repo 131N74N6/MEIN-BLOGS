@@ -1,15 +1,15 @@
 import { Elysia } from "elysia";
-import cors from "@elysiajs/cors";
-import blogRouters from "./blogs/blog.router";
-import commentRouters from "./comments/comment.router";
-import relationsRouters from "./relations/relation.router";
-import viewerRouters from "./viewers/viewer.router";
-import userRouters from "./users/user.router";
-import { setupErrorHandler } from "./cores/error.core";
+import { cors } from "@elysiajs/cors";
+import blogRouters from "./blogs/blog.router.js";
+import commentRouters from "./comments/comment.router.js";
+import relationsRouters from "./relations/relation.router.js";
+import viewerRouters from "./viewers/viewer.router.js";
+import userRouters from "./users/user.router.js";
+import { setupErrorHandler } from "./cores/error.core.js";
 import { v2 } from "cloudinary";
-import userChatRouters from "./user_chats/user_chat.router";
-import { authService } from "./auths/auth.service";
-import node from "@elysiajs/node";
+import userChatRouters from "./user_chats/user_chat.router.js";
+import { authService } from "./auths/auth.service.js";
+import { node } from "@elysiajs/node";
 
 const port = process.env.PORT || 3000;
 

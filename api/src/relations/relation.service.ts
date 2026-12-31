@@ -1,5 +1,5 @@
-import relationRepository from "./relation.repository";
-import { TRelation } from "./relation.model";
+import relationRepository from "./relation.repository.js";
+import { TRelation } from "./relation.model.js";
 
 class RelationService {
     async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {

@@ -1,5 +1,5 @@
-import { TViewer } from "./viewer.model";
-import viewerService from "./viewer.service";
+import { TViewer } from "./viewer.model.js";
+import viewerService from "./viewer.service.js";
 
 class ViewerController {
     async getAllBlogViewers(props: Omit<TViewer["filtered"], "blog_owner_id">) {

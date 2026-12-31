@@ -1,8 +1,8 @@
-import userRepository from "./user.repository";
-import { uploadToCloudinary } from "../cloudinary/cloudinary.service";
+import userRepository from "./user.repository.js";
+import { uploadToCloudinary } from "../cloudinary/cloudinary.service.js";
 import { v2 } from "cloudinary";
-import { TUser } from "./user.model";
-import { BlogApiError } from "../cores/error.core";
+import { TUser } from "./user.model.js";
+import { BlogApiError } from "../cores/error.core.js";
 
 class UserService {
     async changeUserService(props: TUser["change_raw"]) {

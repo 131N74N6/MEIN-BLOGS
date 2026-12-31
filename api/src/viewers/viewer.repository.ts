@@ -1,7 +1,7 @@
-import { TViewer } from "./viewer.model";
-import { BlogApiError } from "../cores/error.core";
-import firebaseHelper from "../database/firebase.helper";
-import collectionCore from "../cores/collection.core";
+import { TViewer } from "./viewer.model.js";
+import { BlogApiError } from "../cores/error.core.js";
+import firebaseHelper from "../database/firebase.helper.js";
+import collectionCore from "../cores/collection.core.js";
 
 class ViewerRepository {
     async hasUserSeenThisBlog(props: Pick<TViewer["add"], "blog_id" | "user_id">) {

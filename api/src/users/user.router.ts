@@ -1,7 +1,7 @@
-import Elysia, { t } from "elysia";
-import { authMiddleware } from "../auths/auth.middleware";
-import userController from "./user.controller";
-import { userSchema } from "./user.model";
+import { Elysia, t } from "elysia";
+import { authMiddleware } from "../auths/auth.middleware.js";
+import userController from "./user.controller.js";
+import { userSchema } from "./user.model.js";
 import { getAuth } from "firebase-admin/auth";
 
 const userRouters = new Elysia({ prefix: "/api/v1/users" })

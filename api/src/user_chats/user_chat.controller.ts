@@ -1,5 +1,5 @@
-import { TUserChat } from "./user_chat.model";
-import userChatService from "./user_chat.service";
+import { TUserChat } from "./user_chat.model.js";
+import userChatService from "./user_chat.service.js";
 
 class UserChatController {
     async changeMessage(props: TUserChat["change_result"]) {

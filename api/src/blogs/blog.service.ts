@@ -1,9 +1,9 @@
-import blogRepository from "./blog.repository";
-import { generateBlogContent } from "../gemini/ai.service";
+import blogRepository from "./blog.repository.js";
+import { generateBlogContent } from "../gemini/ai.service.js";
 import { v2 } from "cloudinary";
-import { uploadToCloudinary } from "../cloudinary/cloudinary.service";
-import { TBlogs } from "./blog.model";
-import { BlogApiError } from "../cores/error.core";
+import { uploadToCloudinary } from "../cloudinary/cloudinary.service.js";
+import { TBlogs } from "./blog.model.js";
+import { BlogApiError } from "../cores/error.core.js";
 
 export const allowedLanguage = ["indonesia", "inggris", "jepang", "jerman"];
 

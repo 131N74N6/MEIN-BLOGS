@@ -1,7 +1,7 @@
-import { TBlogs } from "./blog.model";
-import { BlogApiError } from "../cores/error.core";
-import firebaseHelper from "../database/firebase.helper";
-import collectionCore from "../cores/collection.core";
+import { TBlogs } from "./blog.model.js";
+import { BlogApiError } from "../cores/error.core.js";
+import firebaseHelper from "../database/firebase.helper.js";
+import collectionCore from "../cores/collection.core.js";
 
 class BlogRepository {
     async changeOneBlog(props: TBlogs["change_result"]) {

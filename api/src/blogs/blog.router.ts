@@ -1,7 +1,7 @@
-import Elysia, { t } from "elysia";
-import blogController from "./blog.controller";
-import { blogSchema } from "./blog.model";
-import { authMiddleware } from "../auths/auth.middleware";
+import { Elysia, t } from "elysia";
+import blogController from "./blog.controller.js";
+import { blogSchema } from "./blog.model.js";
+import { authMiddleware } from "../auths/auth.middleware.js";
 
 const blogRouters = new Elysia({ prefix: "/api/v1/blogs" })
 .use(authMiddleware)

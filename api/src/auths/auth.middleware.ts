@@ -1,6 +1,6 @@
 import { Elysia } from "elysia";
-import { authService } from "./auth.service";
-import { BlogApiError } from "../cores/error.core";
+import { authService } from "./auth.service.js";
+import { BlogApiError } from "../cores/error.core.js";
 
 export const authMiddleware = (app: Elysia) => {
     return app.derive(async ({ request }) => {

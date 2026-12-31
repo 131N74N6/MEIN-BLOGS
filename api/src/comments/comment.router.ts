@@ -1,4 +1,4 @@
-import Elysia, { t } from "elysia";
+import { Elysia, t } from "elysia";
 import { authMiddleware } from "../auths/auth.middleware.js";
 import commentController from "./comment.controller.js";
 import { commentSchema } from "./comment.model.js";

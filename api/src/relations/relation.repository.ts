@@ -1,7 +1,7 @@
-import firebaseHelper from "../database/firebase.helper";
-import { BlogApiError } from "../cores/error.core";
-import { TRelation } from "./relation.model";
-import collectionCore from "../cores/collection.core";
+import firebaseHelper from "../database/firebase.helper.js";
+import { BlogApiError } from "../cores/error.core.js";
+import { TRelation } from "./relation.model.js";
+import collectionCore from "../cores/collection.core.js";
 
 class RelationRepository {
     async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {
