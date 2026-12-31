@@ -36,7 +36,7 @@ export const userChatSchema = {
 
     change_result: t.Object({
         id: t.String({ error: "invalid user message" }),
-        message: t.Optional(t.String({ error: "invalid message" })),
+        message: t.String({ error: "invalid message" }),
         receiver_id: t.String({ error: "invalid message receiver" }),
         sender_id: t.String({ error: "invalid message owner" })
     }),
@@ -72,18 +72,33 @@ export const userChatSchema = {
 }
 
 export type TUserChat = {
-    [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>;
-}
-
-export type ExecuteDelete = {
-    chatsToDeletePermanently: any[];
-    chatsToDeleteTemporarily: any[];
-    chatsToHide: any[];
-    senderId: string;
-}
-
-export type ExecuteMediaDelete = {
-    chats: any[]; 
-    deleteFn: (ids: any[]) => Promise<any>;
-    operations: Promise<any>[];
+    ExecuteDelete: {
+        chatsToDeletePermanently: {
+            [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>[];
+        }["data"];
+        chatsToDeleteTemporarily: {
+            [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>[];
+        }["data"];
+        chatsToHide: {
+            [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>[];
+        }["data"];
+        senderId: string;
+    }
+    ExecuteDeleteProccess: {
+        chats: {
+            [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>[];
+        }["data"];
+        receiverId: string;
+        senderId: string;
+    }
+    ExecuteMediaDelete: {
+        chats: {
+            [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>[];
+        }["data"]; 
+        deleteFn: (ids: string[]) => Promise<void>;
+        operations: Promise<unknown>[];
+    }
+    Schema: {
+        [k in keyof typeof userChatSchema]: UnwrapSchema<typeof userChatSchema[k]>;
+    }
 }

@@ -5,11 +5,11 @@ import { TUserChat } from "./user_chat.model.js";
 import collectionCore from "../cores/collection.core.js";
 
 class UserChatRepository {
-    async changeMessage(props: TUserChat["change_result"]) {
+    async changeMessage(props: TUserChat["Schema"]["change_result"]) {
         await collectionCore.user_chats
         .doc(props.id)
         .update(firebaseHelper.compact({
-            message: props.message?.trim(), 
+            message: props.message.trim(), 
             updated_at: new Date().toISOString()
         }));
     }
@@ -42,25 +42,27 @@ class UserChatRepository {
         }
     }
 
-    async findAllMessages(props: Pick<TUserChat["filtered"], "receiver_id" | "sender_id">) {
+    async findAllMessages(props: Pick<TUserChat["Schema"]["filtered"], "receiver_id" | "sender_id">) {
         const chatSnaps = await collectionCore.user_chats
         .where("receiver_id", "in", [props.receiver_id, props.sender_id])
         .where("sender_id", "in", [props.receiver_id, props.sender_id])
         .get();
 
         return chatSnaps.docs
-        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["Schema"]["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
     async findAllMessagesByIds(message_ids: string[]) {
-        const results: TUserChat["data"][] = [];
+        const results: TUserChat["Schema"]["data"][] = [];
         const ids = message_ids.map(id => id.trim()).filter(Boolean);
-        if (ids.length === 0) return [];
+        if (ids.length === 0) throw new BlogApiError(404, "messages not found");
 
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             const snaps = await collectionCore.user_chats.where("__name__", "in", chunk).get();
-            results.push(...snaps.docs.map((message) => firebaseHelper.toDoc<TUserChat["data"]>(message)));
+            results.push(...snaps.docs.map((message) => {
+                return firebaseHelper.toDoc<TUserChat["Schema"]["data"]>(message);
+            }));
         }
 
         return results;
@@ -76,7 +78,7 @@ class UserChatRepository {
         return message;
     }
 
-    async getAllMessages(props: Omit<TUserChat["filtered"], "message_ids">) {
+    async getAllMessages(props: Omit<TUserChat["Schema"]["filtered"], "message_ids">) {
         const limit = props.limit;
         const page = props.page;
         const skip = (page - 1) * limit;
@@ -90,7 +92,7 @@ class UserChatRepository {
         .get();
 
         return chats.docs
-        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["Schema"]["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(props.sender_id));
     }
 
@@ -117,7 +119,7 @@ class UserChatRepository {
         }
     }
     
-    async sendMessage(props: TUserChat["add_result"]) {
+    async sendMessage(props: TUserChat["Schema"]["add_result"]) {
         const userChatRef = collectionCore.user_chats.doc();
         await userChatRef.set({
             id: userChatRef.id,

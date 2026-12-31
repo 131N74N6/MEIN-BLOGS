@@ -178,7 +178,7 @@ class UserRepository {
         });
 
         return uniqueDocs
-        .map((chat) => firebaseHelper.toDoc<TUserChat["data"]>(chat))
+        .map((chat) => firebaseHelper.toDoc<TUserChat["Schema"]["data"]>(chat))
         .filter((chat) => !(chat.hidden_for ?? []).includes(id.trim()));
     }
 
