@@ -102,8 +102,8 @@ class UserChatRepository {
 
         const message = messageSnap.data();
         if (!message) throw new BlogApiError(400, "Invalid message data");
-
-        return message.media ?? [];
+        
+        return message as TUserChat["Schema"]["data"]["media"];
     }
 
     async hideAllMessage(user_id: string, message_ids: string[]) {

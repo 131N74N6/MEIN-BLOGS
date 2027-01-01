@@ -199,16 +199,18 @@ class UserRepository {
 
         const user = userSnaps.data();
         if (!user) throw new BlogApiError(404, "failed to get user");
+
+        const generalInfo = user as GeneralInfo;
         
         return {
             id: userSnaps.id,
-            createdAt: user.createdAt,
-            description: user.description,
-            email: user.email, 
-            image: user.image,
-            image_public_id: user.image_public_id,
-            name: user.name
-        } as GeneralInfo;
+            createdAt: user.createdAt ? user.createdAt.toDate() : new Date(),
+            description: generalInfo.description,
+            email: generalInfo.email, 
+            image: generalInfo.image,
+            image_public_id: generalInfo.image_public_id,
+            name: generalInfo.name
+        }
     }
 
     async getCurrentUserForEdit(id: string) {
@@ -221,18 +223,19 @@ class UserRepository {
         const user = userSnaps.data();
         if (!user) throw new BlogApiError(404, "failed to get user");
 
+        const generalInfo = user as TEditInfo;
+
         return {
             id: userSnaps.id,
-            createdAt: user.createdAt,
-            description: user.description,
-            email: user.email, 
-            image: user.image,
-            image_filename: user.image_filename,
-            image_filetype: user.image_filetype,
-            image_public_id: user.image_public_id,
-            image_resource_type: user.image_resource_type,
-            name: user.name
-        } as TEditInfo;
+            createdAt: user.createdAt ? user.createdAt.toDate() : new Date(),
+            description: generalInfo.description,
+            image: generalInfo.image,
+            image_filename: generalInfo.image_filename,
+            image_filetype: generalInfo.image_filetype,
+            image_public_id: generalInfo.image_public_id,
+            image_resource_type: generalInfo.image_resource_type,
+            name: generalInfo.name
+        }
     }
 }
 

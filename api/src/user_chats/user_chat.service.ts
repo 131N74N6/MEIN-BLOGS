@@ -144,14 +144,21 @@ class UserChatService {
 
     async sendMessage(props: TUserChat["Schema"]["add_raw"]) {
         let selectedMedia: any[] = [];
+        const allowedFileTypes = ["image", "video", "application"];
         const newMessage = props.message !== undefined ? props.message : "";
         const chosenFile = Array.isArray(props.media) ? props.media : (props.media ? [props.media] : []);
 
-        if (chosenFile.length > 10) throw new BlogApiError(400, "only accept 10 files or less");
+        if (chosenFile.length === 0 && !newMessage.trim()) {
+            throw new BlogApiError(400, "file or message is required");
+        }
+
+        if (chosenFile.length > 10) {
+            throw new BlogApiError(400, "only accept 10 files or less");
+        }
     
         if (chosenFile.length > 0) {
             const uploadPromises = chosenFile.map(async (file) => {
-                if (!file.type.includes("image") && !file.type.includes("video") && !file.type.includes("application")) {
+                if (!allowedFileTypes.includes(file.type.split("/")[0])) {
                     throw new BlogApiError(400, `unsupported file type: ${file.name}`);
                 }
 

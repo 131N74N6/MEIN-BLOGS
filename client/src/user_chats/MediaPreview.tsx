@@ -10,7 +10,10 @@ export default function MediaPreview(props: ChatMediaViewer) {
         if (props.place.name === "media-raw-preview") {
             return (
                 <div 
-                    className="cursor-pointer flex justify-center items-center w-full h-full border-x border-dashed border-zinc-800"
+                    className={cn(
+                        "cursor-pointer flex justify-center items-center", 
+                        "w-full h-full border-x border-dashed border-zinc-800"
+                    )}
                     onClick={props.place.openFileSelector}
                 >
                     <div className="flex justify-center flex-col gap-2">
@@ -159,7 +162,7 @@ export default function MediaPreview(props: ChatMediaViewer) {
             <div
                 className={cn(
                     "border-x border-b border-zinc-800 h-full p-2 overflow-y-auto",
-                    "grid gap-2 xl:grid-cols-5 lg:grid-cols-4 md:grid-cols-3 grid-cols-2"
+                    "grid gap-2 xl:grid-cols-5 lg:grid-cols-4 md:grid-cols-3 sm:grid-cols-2 grid-cols-1",
                 )} 
             >
                 {props.place.media.map(media => {

@@ -10,11 +10,17 @@ import { useUserChatStore } from "../user_chats/useUserChatStore";
 import type { AuthResponse } from "../auths/auth_model";
 import { usePopUpStore } from "../popup/usePopUpStore";
 import { useNavbarStore } from "../navbar/useNavbarStore";
+import { useAuthStore } from "../auths/useAuthStore";
+import useFirebaseAuthStore from "../database/useFirebaseAuthStore";
 
 export default function useUserService() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const profilePictureRef = useRef<HTMLInputElement>(null);
+
+    const resetSignInInput = useAuthStore((state) => state.resetSignInInput);
+    const resetSignUpInput = useAuthStore((state) => state.resetSignUpInput);
+    const resetFirebaseAuthState = useFirebaseAuthStore((state) => state.resetFirebaseAuthState);
 
     const setMessage = usePopUpStore((state) => state.setMessage);
     const resetMessageState = usePopUpStore((state) => state.resetMessageState);
@@ -87,15 +93,17 @@ export default function useUserService() {
             setMessage(error.message);
         },
         onSuccess: () => {
-            if (profilePictureRef.current) profilePictureRef.current.value = "";
-            queryClient.setQueryData(['current-user'], null);
+            queryClient.setQueryData(["current-user"], null);
             queryClient.removeQueries({ queryKey: [`user-session-token-${currentUserId}`] });
             queryClient.clear();
+            resetSignInInput();
+            resetSignUpInput();
             resetBlogInfoState();
             resetBlogWindowState();
-            resetCommentState();
+            resetFirebaseAuthState();
             resetRelationState();
             resetMessageState();
+            resetCommentState();
             resetUserProfileState();
             resetUserIdState();
             resetNavbarState();
@@ -103,7 +111,7 @@ export default function useUserService() {
             useBlogStore.persist.clearStorage();
             useUserStore.persist.clearStorage();
             useUserChatStore.persist.clearStorage();
-            navigate("/sign-in");
+            navigate("/sign-in", { replace: true });
         }
     });
 

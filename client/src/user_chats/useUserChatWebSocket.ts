@@ -4,17 +4,20 @@ import { useUserStore } from "../users/useUserStore";
 import { useEffect } from "react";
 import { collection, FirestoreError, onSnapshot, query, where } from "firebase/firestore";
 import { firebaseDb } from "../database/firebase_config";
+import { usePopUpStore } from "../popup/usePopUpStore";
 
 export default function UseUserChatWebSocket() {
     const queryClient = useQueryClient();
-    const firebaseAuthState = useFirebaseAuth();
+    const firebaseAuth = useFirebaseAuth();
     
+    const setMessage = usePopUpStore((state) => state.setMessage);
     const currentUserId = useUserStore((state) => state.currentUserId);
     const otherUserId = useUserStore((state) => state.otherUserId);
 
     useEffect(() => {
-        if (!firebaseAuthState.firebaseUser) return;
-        if (!currentUserId || !otherUserId) return;
+        if (!firebaseAuth.firebaseUser) return;
+        if (!currentUserId || currentUserId === "") return;
+        if (!otherUserId || otherUserId === "") return;
         if (currentUserId === otherUserId) return;
 
         const unsub1 = onSnapshot(
@@ -44,6 +47,7 @@ export default function UseUserChatWebSocket() {
             },
             (error: FirestoreError) => {
                 console.error("Firestore onSnapshot error:", error.code, error.message);
+                setMessage(error.message);
             }
         );
 
@@ -51,5 +55,5 @@ export default function UseUserChatWebSocket() {
             unsub1();
             unsub2();
         };
-    }, [currentUserId, firebaseAuthState.firebaseUser, otherUserId, queryClient]);
+    }, [currentUserId, firebaseAuth.firebaseUser, otherUserId, queryClient, setMessage]);
 }

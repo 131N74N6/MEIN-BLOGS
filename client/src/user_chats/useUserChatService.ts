@@ -184,12 +184,7 @@ export default function useUserChatService() {
         }
     });
 
-    function getMessage(): UserMessage | undefined {
-        if (chosenMessageIds.length !== 1) return undefined;
-        
-        const allMessages = getAllUserMessages.data?.pages.flat() ?? [];
-        return allMessages.find((message) => message.id === chosenMessageIds[0]);
-    }
+    
 
     function inputChatMediaHandler(event: React.ChangeEvent<HTMLInputElement>) {
         const files = event.target.files;
@@ -230,7 +225,6 @@ export default function useUserChatService() {
         getChosenMessageFilesForUser,
         inputChatMediaHandler,
         isProcessing,
-        getMessage,
         sendMessagesMt
     }
 }

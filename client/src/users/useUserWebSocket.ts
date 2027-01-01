@@ -4,24 +4,21 @@ import { useEffect } from "react";
 import useFirebaseAuth from "../database/useFirebaseAuth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { firebaseDb } from "../database/firebase_config";
+import { usePopUpStore } from "../popup/usePopUpStore";
 
 export default function useUserWebSocket() {
     const queryClient = useQueryClient();
-    const firebaseAuthState = useFirebaseAuth();
+    const firebaseAuth = useFirebaseAuth();
+    const setMessage = usePopUpStore((state) => state.setMessage);
     const currentUserId = useUserStore((state) => state.currentUserId);
     
     useEffect(() => {
-        if (!currentUserId || !firebaseAuthState.firebaseUser) return;
-        let isInitial = true;
+        if (!firebaseAuth.firebaseUser) return;
+        if (!currentUserId || currentUserId === "") return;
 
-        const unsub = onSnapshot(
+        const unsubscribe = onSnapshot(
             doc(firebaseDb, "users", currentUserId),
             (snap) => {
-                if (isInitial) {
-                    isInitial = false;
-                    return;
-                }
-
                 if (!snap.exists()) {
                     queryClient.invalidateQueries({ queryKey: ["current-user"] });
                     return;
@@ -33,7 +30,7 @@ export default function useUserWebSocket() {
                         if (typeof key !== 'string') return false;
 
                         return (
-                            key === "current-user" ||
+                            key.startsWith("current-user") ||
                             key.startsWith("all-blogs") ||
                             key.startsWith("user-blogs-") ||
                             key.startsWith("other-user-") ||
@@ -46,9 +43,12 @@ export default function useUserWebSocket() {
                         );
                     }
                 });
+            }, (error) => {
+                console.log(error.message, error.code);
+                setMessage(error.message);
             }
         );
 
-        return () => unsub();
-    }, [currentUserId, firebaseAuthState.firebaseUser, queryClient]);
+        return () => unsubscribe();
+    }, [currentUserId, firebaseAuth.firebaseUser, queryClient, setMessage]);
 }
