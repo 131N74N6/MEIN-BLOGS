@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlogStore } from "../blogs/useBlogStore";
 import { useCommentStore } from "../comments/useCommentStore";
 import { useUserStore } from "../users/useUserStore";
-import type { AuthServiceApi } from "../../../api/src/auths/auth.model";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { useEffect } from "react";
 import { useRelationStore } from "../relations/useRelationStore";
@@ -55,7 +54,17 @@ export default function useAuthService() {
     
     const authClient = createAuthClient({
         baseURL: import.meta.env.VITE_BASE_API_URL,
-        plugins: [inferAdditionalFields<AuthServiceApi>()],
+        plugins: [
+            inferAdditionalFields({
+                user: {
+                    description: { type: "string", required: true },
+                    image_public_id: { type: "string", required: true },
+                    image_filename: { type: "string", required: true },
+                    image_filetype: { type: "string", required: true },
+                    image_resource_type: { type: "string", required: true }
+                }
+            })
+        ],
         fetchOptions: { credentials: "include" }
     });
 
