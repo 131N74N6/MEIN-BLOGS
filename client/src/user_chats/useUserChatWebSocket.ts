@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import useFirebaseAuth from "../database/useFirebaseAuth";
 import { useUserStore } from "../users/useUserStore";
 import { useEffect } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, FirestoreError, onSnapshot, query, where } from "firebase/firestore";
 import { firebaseDb } from "../database/firebase_config";
 
 export default function UseUserChatWebSocket() {
@@ -26,6 +26,9 @@ export default function UseUserChatWebSocket() {
             (snap) => {
                 if (snap.docChanges().length === 0) return;
                 queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            },
+            (error: FirestoreError) => {
+                console.error("Firestore onSnapshot error:", error.code, error.message);
             }
         );
 
@@ -38,6 +41,9 @@ export default function UseUserChatWebSocket() {
             (snap) => {
                 if (snap.docChanges().length === 0) return;
                 queryClient.invalidateQueries({ queryKey: [`user-chats-${otherUserId}`] });
+            },
+            (error: FirestoreError) => {
+                console.error("Firestore onSnapshot error:", error.code, error.message);
             }
         );
 
