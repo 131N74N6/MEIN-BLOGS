@@ -9,7 +9,8 @@ export const authService = betterAuth({
     trustedOrigins: [
         "http://localhost:3000", 
         "http://localhost:5173",
-        "https://mein-blogs-be-xi.vercel.app"
+        "https://mein-blogs-be-xi.vercel.app",
+        "https://mein-blogs.vercel.app"
     ],
 
     advanced: {
@@ -59,8 +60,7 @@ export const authService = betterAuth({
         expiresIn: 60 * 60 * 24 * 7,
         updateAge: 60 * 60 * 24,
         cookieCache: {
-            enabled: true,
-            maxAge: 60 * 5
+            enabled: false
         }
     },
 
