@@ -1,7 +1,7 @@
 import firebaseHelper from "../database/firebase.helper.js";
 import { BlogApiError } from "../cores/error.core.js";
 import { TRelation } from "./relation.model.js";
-import collectionCore from "../cores/collection.core.js";
+import firebaseCollections from "../database/firebase.collection.js";
 
 class RelationRepository {
     async getUserFollowers(props: Omit<TRelation["filtered"], "followed_user_id">) {
@@ -9,7 +9,8 @@ class RelationRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query = collectionCore.relations.where("followed_user_id", "==", props.user_id.trim());
+        let query = firebaseCollections.relations
+        .where("followed_user_id", "==", props.user_id.trim());
 
         if (props.username && props.username.trim() !== "") {
             query = query
@@ -26,7 +27,8 @@ class RelationRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        let query = collectionCore.relations.where("user_id", "==", props.user_id.trim());
+        let query = firebaseCollections.relations
+        .where("user_id", "==", props.user_id.trim());
 
         if (props.username && props.username.trim() !== "") {
             query = query
@@ -39,7 +41,7 @@ class RelationRepository {
     }
 
     async getFollowersTotal(user_id: string) {
-        const followers = await collectionCore.relations
+        const followers = await firebaseCollections.relations
         .where("followed_user_id", "==", user_id.trim())
         .count()
         .get();
@@ -48,7 +50,7 @@ class RelationRepository {
     }
 
     async getFollowedUserTotal(user_id: string) {
-        const followers = await collectionCore.relations
+        const followers = await firebaseCollections.relations
         .where("user_id", "==", user_id.trim())
         .count()
         .get();
@@ -57,7 +59,7 @@ class RelationRepository {
     }
 
     async hasUserFollowed(props: TRelation["add"]) {
-        const followed = await collectionCore.relations
+        const followed = await firebaseCollections.relations
         .where("followed_user_id", "==", props.followed_user_id.trim())
         .where("user_id", "==", props.user_id.trim())
         .limit(1)
@@ -67,16 +69,14 @@ class RelationRepository {
     }
 
     async startFollowedOneUser(props: TRelation["add"]) {
-        const userSnap = await collectionCore.users.doc(props.user_id.trim()).get();
+        const userSnap = await firebaseCollections.users.doc(props.user_id.trim()).get();
         if (!userSnap.exists) throw new BlogApiError(404, "user not found");
 
         const user = userSnap.data();
         if (!user) throw new BlogApiError(404, "failed to get user");
 
-        const relationRef = collectionCore.relations.doc();
-
-        await relationRef.set({
-            id: relationRef.id,
+        await firebaseCollections.relationRef.set({
+            id: firebaseCollections.relationRef.id,
             created_at: new Date().toISOString(),
             followed_user_id: props.followed_user_id.trim(),
             user_id: user.id.trim(),
@@ -87,7 +87,7 @@ class RelationRepository {
     }
     
     async stopFollowingOneUser(props: Pick<TRelation["add"], "followed_user_id">) {
-        const relationSnap = await collectionCore.relations
+        const relationSnap = await firebaseCollections.relations
         .where("followed_user_id", "==", props.followed_user_id.trim())
         .limit(1)
         .get();

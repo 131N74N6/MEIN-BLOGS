@@ -2,11 +2,11 @@ import firebaseHelper from "../database/firebase.helper.js";
 import { FieldValue } from "firebase-admin/firestore";
 import { BlogApiError } from "../cores/error.core.js";
 import { TUserChat } from "./user_chat.model.js";
-import collectionCore from "../cores/collection.core.js";
+import firebaseCollections from "../database/firebase.collection.js";
 
 class UserChatRepository {
     async changeMessage(props: TUserChat["Schema"]["change_result"]) {
-        await collectionCore.user_chats
+        await firebaseCollections.user_chats
         .doc(props.id)
         .update(firebaseHelper.compact({
             message: props.message.trim(), 
@@ -20,7 +20,7 @@ class UserChatRepository {
 
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             await firebaseHelper.bulkDelete({
-                collection: collectionCore.user_chats,
+                collection: firebaseCollections.user_chats,
                 filters: [["__name__", "in", chunk]]
             });
         }
@@ -32,7 +32,7 @@ class UserChatRepository {
 
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             await firebaseHelper.bulkUpdate({
-                collection: collectionCore.user_chats,
+                collection: firebaseCollections.user_chats,
                 data: {
                     media: [],
                     message: "This message has been deleted"
@@ -43,7 +43,7 @@ class UserChatRepository {
     }
 
     async findAllMessages(props: Pick<TUserChat["Schema"]["filtered"], "receiver_id" | "sender_id">) {
-        const chatSnaps = await collectionCore.user_chats
+        const chatSnaps = await firebaseCollections.user_chats
         .where("receiver_id", "in", [props.receiver_id, props.sender_id])
         .where("sender_id", "in", [props.receiver_id, props.sender_id])
         .get();
@@ -59,7 +59,7 @@ class UserChatRepository {
         if (ids.length === 0) throw new BlogApiError(404, "messages not found");
 
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
-            const snaps = await collectionCore.user_chats.where("__name__", "in", chunk).get();
+            const snaps = await firebaseCollections.user_chats.where("__name__", "in", chunk).get();
             results.push(...snaps.docs.map((message) => {
                 return firebaseHelper.toDoc<TUserChat["Schema"]["data"]>(message);
             }));
@@ -69,7 +69,7 @@ class UserChatRepository {
     }
 
     async findOneMessage(id: string) {
-        const messageSnap = await collectionCore.user_chats.doc(id.trim()).get();
+        const messageSnap = await firebaseCollections.user_chats.doc(id.trim()).get();
         if (!messageSnap.exists) throw new BlogApiError(404, "Message not found");
 
         const message = messageSnap.data();
@@ -83,7 +83,7 @@ class UserChatRepository {
         const page = props.page;
         const skip = (page - 1) * limit;
 
-        const chats = await collectionCore.user_chats
+        const chats = await firebaseCollections.user_chats
         .where("receiver_id", "in", [props.receiver_id, props.sender_id])
         .where("sender_id", "in", [props.receiver_id, props.sender_id])
         .orderBy("created_at", "desc")
@@ -97,7 +97,7 @@ class UserChatRepository {
     }
 
     async getChosenMessageFiles(message_id: string) {
-        const messageSnap = await collectionCore.user_chats.doc(message_id).get();
+        const messageSnap = await firebaseCollections.user_chats.doc(message_id).get();
         if (!messageSnap.exists) throw new BlogApiError(404, "Message not found");
 
         const message = messageSnap.data();
@@ -112,7 +112,7 @@ class UserChatRepository {
 
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             await firebaseHelper.bulkUpdate({
-                collection: collectionCore.user_chats,
+                collection: firebaseCollections.user_chats,
                 data: { hidden_for: FieldValue.arrayUnion(user_id) },
                 filters: [["__name__", "in", chunk]]
             });
@@ -120,9 +120,8 @@ class UserChatRepository {
     }
     
     async sendMessage(props: TUserChat["Schema"]["add_result"]) {
-        const userChatRef = collectionCore.user_chats.doc();
-        await userChatRef.set({
-            id: userChatRef.id,
+        await firebaseCollections.userChatRef.set({
+            id: firebaseCollections.userChatRef.id,
             created_at: new Date().toISOString(),
             hidden_for: [],
             media: props.media || [],

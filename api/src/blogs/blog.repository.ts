@@ -1,11 +1,11 @@
 import { TBlogs } from "./blog.model.js";
 import { BlogApiError } from "../cores/error.core.js";
 import firebaseHelper from "../database/firebase.helper.js";
-import collectionCore from "../cores/collection.core.js";
+import firebaseCollections from "../database/firebase.collection.js";
 
 class BlogRepository {
     async changeOneBlog(props: TBlogs["change_result"]) {
-        await collectionCore.blogs
+        await firebaseCollections.blogs
         .doc(props.id.trim())
         .update(firebaseHelper.compact({
             content: props.content?.trim(),
@@ -23,16 +23,14 @@ class BlogRepository {
     }
 
     async createNewBlog(props: TBlogs["add_result"]) {
-        const userSnap = await collectionCore.users.doc(props.blog_owner_id).get();
+        const userSnap = await firebaseCollections.users.doc(props.blog_owner_id).get();
         if (!userSnap.exists) throw new BlogApiError(404, "user not found");
 
         const user = userSnap.data();
         if (!user) throw new BlogApiError(404, "failed to get user");
 
-        const blogRef = collectionCore.blogs.doc();
-
-        await blogRef.set({
-            id: blogRef.id,
+        await firebaseCollections.blogRef.set({
+            id: firebaseCollections.blogRef.id,
             blog_owner_id: user.id.trim(),
             blog_owner_name: user.name.trim(),
             blog_owner_profile_picture: user.image.trim(),
@@ -53,19 +51,19 @@ class BlogRepository {
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             await Promise.all([
                 firebaseHelper.bulkDelete({
-                    collection: collectionCore.viewers,
+                    collection: firebaseCollections.viewers,
                     filters: [["blog_id", "in", chunk]]
                 }),
 
                 firebaseHelper.bulkDelete({
-                    collection: collectionCore.comments,
+                    collection: firebaseCollections.comments,
                     filters: [["blog_id", "in", chunk]]
                 })
             ]);
         }
 
         await firebaseHelper.bulkDelete({
-            collection: collectionCore.blogs,
+            collection: firebaseCollections.blogs,
             filters: [["blog_owner_id", "==", current_user_id.trim()]]
         })
     }
@@ -77,17 +75,17 @@ class BlogRepository {
         for (const chunk of firebaseHelper.chunks(ids, 30)) {
             await Promise.all([
                 firebaseHelper.bulkDelete({
-                    collection: collectionCore.viewers,
+                    collection: firebaseCollections.viewers,
                     filters: [["blog_id", "in", chunk]]
                 }),
 
                 firebaseHelper.bulkDelete({
-                    collection: collectionCore.comments,
+                    collection: firebaseCollections.comments,
                     filters: [["blog_id", "in", chunk]]
                 }),
 
                 firebaseHelper.bulkDelete({
-                    collection: collectionCore.blogs,
+                    collection: firebaseCollections.blogs,
                     filters: [["__name__", "in", chunk]]
                 })
             ]);
@@ -95,12 +93,12 @@ class BlogRepository {
     }
 
     async getAllCurrentUserBlogs(user_id: string) {
-        const blogSnaps = await collectionCore.blogs.where("blog_owner_id", "==", user_id).get();
+        const blogSnaps = await firebaseCollections.blogs.where("blog_owner_id", "==", user_id).get();
         return blogSnaps.docs.map((blog) => firebaseHelper.toDoc<TBlogs["data"]>(blog));
     }
 
     async getChosenCurrentUserBlogs(blogs_ids: string[]) {
-        const blogSnaps = await collectionCore.blogs.where("__name__", "in", blogs_ids).get();
+        const blogSnaps = await firebaseCollections.blogs.where("__name__", "in", blogs_ids).get();
         return blogSnaps.docs.map((blog) => firebaseHelper.toDoc<TBlogs["data"]>(blog));
     }
 
@@ -109,7 +107,7 @@ class BlogRepository {
         const limit = props.limit;
         const skip = (page - 1) * limit;
 
-        let query: FirebaseFirestore.Query = collectionCore.blogs;
+        let query: FirebaseFirestore.Query = firebaseCollections.blogs;
 
         if (props.title) {
             const term = props.title.toLowerCase();
@@ -127,7 +125,7 @@ class BlogRepository {
         const limit = props.limit;
         const skip = (page - 1) * limit;
 
-        let query: FirebaseFirestore.Query = collectionCore.blogs
+        let query: FirebaseFirestore.Query = firebaseCollections.blogs
         .where("blog_owner_id", "==", props.blog_owner_id.trim());
 
         if (props.title && props.title.trim() !== "") {
@@ -142,7 +140,7 @@ class BlogRepository {
     }
 
     async getAllCurrentUserBlogsTotal(current_user_id: string) {
-        const blogTotal = await collectionCore.blogs
+        const blogTotal = await firebaseCollections.blogs
         .where("blog_owner_id", "==", current_user_id)
         .count()
         .get();
@@ -151,7 +149,7 @@ class BlogRepository {
     }
 
     async getBlogContentById(blog_id: string) {
-        const blogSnap = await collectionCore.blogs.doc(blog_id).get();
+        const blogSnap = await firebaseCollections.blogs.doc(blog_id).get();
         if (!blogSnap.exists) throw new BlogApiError(404, "Blog not found");
 
         const blog = blogSnap.data();

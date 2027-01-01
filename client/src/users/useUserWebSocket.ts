@@ -4,12 +4,10 @@ import { useEffect } from "react";
 import useFirebaseAuth from "../database/useFirebaseAuth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { firebaseDb } from "../database/firebase_config";
-import { usePopUpStore } from "../popup/usePopUpStore";
 
 export default function useUserWebSocket() {
     const queryClient = useQueryClient();
     const firebaseAuth = useFirebaseAuth();
-    const setMessage = usePopUpStore((state) => state.setMessage);
     const currentUserId = useUserStore((state) => state.currentUserId);
     
     useEffect(() => {
@@ -27,7 +25,7 @@ export default function useUserWebSocket() {
                 queryClient.invalidateQueries({
                     predicate: (query) => {
                         const key = query.queryKey[0];
-                        if (typeof key !== 'string') return false;
+                        if (typeof key !== "string") return false;
 
                         return (
                             key.startsWith("current-user") ||
@@ -43,12 +41,9 @@ export default function useUserWebSocket() {
                         );
                     }
                 });
-            }, (error) => {
-                console.log(error.message, error.code);
-                setMessage(error.message);
             }
         );
 
         return () => unsubscribe();
-    }, [currentUserId, firebaseAuth.firebaseUser, queryClient, setMessage]);
+    }, [currentUserId, firebaseAuth.firebaseUser, queryClient]);
 }

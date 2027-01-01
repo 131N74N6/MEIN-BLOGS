@@ -3,13 +3,13 @@ import firebaseHelper from "../database/firebase.helper.js";
 import { BlogApiError } from "../cores/error.core.js";
 import { TUserChat } from "../user_chats/user_chat.model.js";
 import { GeneralInfo, TEditInfo, TUser } from "./user.model.js";
-import collectionCore from "../cores/collection.core.js";
+import firebaseCollections from "../database/firebase.collection.js";
 
 class UserRepository {
     async changeUser(props: TUser["change_result"]) {
         await Promise.all([
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.viewers,
+                collection: firebaseCollections.viewers,
                 data: firebaseHelper.compact({
                     user_profile_picture: props.image?.trim(),
                     username: props.name?.trim()
@@ -18,7 +18,7 @@ class UserRepository {
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 data: firebaseHelper.compact({
                     user_profile_picture: props.image?.trim(),
                     username: props.name?.trim()
@@ -27,7 +27,7 @@ class UserRepository {
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 data: firebaseHelper.compact({
                     user_profile_picture: props.image?.trim(),
                     username: props.name?.trim()
@@ -36,7 +36,7 @@ class UserRepository {
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.comments,
+                collection: firebaseCollections.comments,
                 data: firebaseHelper.compact({
                     user_profile_picture: props.image?.trim(),
                     username: props.name?.trim()
@@ -45,7 +45,7 @@ class UserRepository {
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.blogs,
+                collection: firebaseCollections.blogs,
                 data: firebaseHelper.compact({
                     blog_owner_name: props.name?.trim(),
                     blog_owner_profile_picture: props.image?.trim()
@@ -53,7 +53,7 @@ class UserRepository {
                 filters: [["blog_owner_id", "==", props.id.trim()]]
             }),
 
-            collectionCore.users
+            firebaseCollections.users
             .doc(props.id.trim())
             .update(firebaseHelper.compact({
                 description: props.description?.trim(),
@@ -71,36 +71,36 @@ class UserRepository {
     async deleteCurrentUserOldProfile(id: string) {
         await Promise.all([
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.viewers,
+                collection: firebaseCollections.viewers,
                 data: { user_profile_picture: "-" },
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 data: { user_profile_picture: "-" },
                 filters: [["followed_user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 data: { user_profile_picture: "-" },
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.comments,
+                collection: firebaseCollections.comments,
                 data: { user_profile_picture: "-" },
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkUpdate({
-                collection: collectionCore.blogs,
+                collection: firebaseCollections.blogs,
                 data: { blog_owner_profile_picture: "-" },
                 filters: [["blog_owner_id", "==", id.trim()]]
             }),
 
-            collectionCore.users
+            firebaseCollections.users
             .doc(id.trim())
             .update({
                 image: "-",
@@ -115,51 +115,51 @@ class UserRepository {
     async deleteUser(id: string) {
         await Promise.all([
             firebaseHelper.bulkDelete({
-                collection: collectionCore.viewers,
+                collection: firebaseCollections.viewers,
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 filters: [["followed_user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.relations,
+                collection: firebaseCollections.relations,
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.comments,
+                collection: firebaseCollections.comments,
                 filters: [["user_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.user_chats,
+                collection: firebaseCollections.user_chats,
                 filters: [["receiver_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.user_chats,
+                collection: firebaseCollections.user_chats,
                 filters: [["sender_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.blogs,
+                collection: firebaseCollections.blogs,
                 filters: [["blog_owner_id", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.accounts,
+                collection: firebaseCollections.accounts,
                 filters: [["userId", "==", id.trim()]]
             }),
 
             firebaseHelper.bulkDelete({
-                collection: collectionCore.sessions,
+                collection: firebaseCollections.sessions,
                 filters: [["userId", "==", id.trim()]]
             }),
 
-            collectionCore.users.doc(id.trim()).delete()
+            firebaseCollections.users.doc(id.trim()).delete()
         ]);
     }
 
@@ -167,8 +167,8 @@ class UserRepository {
         const seen = new Set<string>();
 
         const [received, sent] = await Promise.all([
-            collectionCore.user_chats.where("receiver_id", "==", id.trim()).get(),
-            collectionCore.user_chats.where("sender_id", "==", id.trim()).get(),
+            firebaseCollections.user_chats.where("receiver_id", "==", id.trim()).get(),
+            firebaseCollections.user_chats.where("sender_id", "==", id.trim()).get(),
         ]);
 
         const uniqueDocs = [...received.docs, ...sent.docs].filter((doc) => {
@@ -183,7 +183,7 @@ class UserRepository {
     }
 
     async findCurrentUserBlogs(id: string) {
-        const blogs = await collectionCore.blogs
+        const blogs = await firebaseCollections.blogs
         .where("blog_owner_id", "==", id.trim())
         .get();
 
@@ -191,7 +191,7 @@ class UserRepository {
     }
 
     async getCurrentUser(id: string) {
-        const userSnaps = await collectionCore.users
+        const userSnaps = await firebaseCollections.users
         .doc(id.trim())
         .get();
         
@@ -214,7 +214,7 @@ class UserRepository {
     }
 
     async getCurrentUserForEdit(id: string) {
-        const userSnaps = await collectionCore.users
+        const userSnaps = await firebaseCollections.users
         .doc(id.trim())
         .get();
 
